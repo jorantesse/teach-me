@@ -22,7 +22,7 @@ export function loadConfig(path: string = DEFAULT_CONFIG_PATH): Config {
   } catch (err) {
     if ((err as NodeJS.ErrnoException).code === 'ENOENT') {
       throw new ConfigError(
-        `Config file not found: ${path}\nCopy config.example.json to config.local.json and fill it in.`,
+        `Config file not found: ${path}\nRun ./google-api-key.sh "<key>" to create it.`,
       );
     }
     throw err;

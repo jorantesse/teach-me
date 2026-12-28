@@ -31,7 +31,7 @@ Repo for producing self-paced, interactive educational content as static website
 - `npm run validate -- [slug]` — validate lesson.ts + check components.tsx exports every referenced component (all lessons if no slug); also run by builds.
 - `npm run dev:lesson -- <slug>` — serve a lesson with HMR. `npm run build:lesson -- <slug>` — validate + build static site to `content/<slug>/dist/` (relative base, audio emitted as assets; optional `content/<slug>/public/` copied as-is). `npm run build:all` — all lessons + index page into `site/` (gitignored, GitHub Pages-ready). Vite programmatic API in `packages/tools/src/site/`.
 - `content/tsconfig.json` typechecks all lessons (part of root `typecheck`).
-- `packages/tools` — Node CLI tooling, run with `tsx`. Config: `loadConfig()` in `src/config.ts` reads `config.local.json` (copy from `config.example.json`).
+- `packages/tools` — Node CLI tooling, run with `tsx`. Config: `loadConfig()` in `src/config.ts` reads `config.local.json` (create with `./google-api-key.sh "<key>"`; shape in `config.example.json`).
 - Root: `npm run typecheck`, `npm run lint` (eslint + prettier check), `npm run format`, `npm test` (vitest, `packages/*/src/**/*.test.ts(x)`).
 
 ## Rules

@@ -7,7 +7,7 @@ description: Generate narration audio for a lesson with Gemini TTS (npm run tts 
 
 Costs money — run only when narration actually changed, and confirm with the user first.
 
-1. Requires `config.local.json` at repo root with `geminiApiKey` (copy `config.example.json`). Never print or commit it.
+1. Requires `config.local.json` at repo root with `geminiApiKey` (run `./google-api-key.sh "<key>"`). Never print or commit it.
 2. Validate first: `npm run validate -- <slug>`.
 3. Run `npm run tts -- <slug>`.
    - Only segments whose text/voice/style/model hash changed are regenerated; orphaned wavs are deleted.
