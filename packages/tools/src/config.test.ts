@@ -15,6 +15,6 @@ describe('loadConfig', () => {
 
   it('throws a clear error when the file is missing', () => {
     expect(() => loadConfig(join(dir, 'missing.json'))).toThrow(ConfigError);
-    expect(() => loadConfig(join(dir, 'missing.json'))).toThrow(/config\.example\.json/);
+    expect(() => loadConfig(join(dir, 'missing.json'))).toThrow(/google-api-key\.sh/);
   });
 });
