@@ -1,4 +1,4 @@
-import { cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import react from '@vitejs/plugin-react';
 import { build, type InlineConfig } from 'vite';
@@ -41,6 +41,12 @@ export async function buildLesson(slug: string): Promise<{ lesson: Lesson; outDi
   return { lesson, outDir: join(lessonDir(slug), 'dist') };
 }
 
+/** Creates `dir` if needed and removes its contents, keeping the directory itself. */
+export function emptyDir(dir: string): void {
+  mkdirSync(dir, { recursive: true });
+  for (const name of readdirSync(dir)) rmSync(join(dir, name), { recursive: true, force: true });
+}
+
 /** Builds every lesson and assembles `site/` (one folder per lesson + an index page). */
 export async function buildSite(): Promise<string[]> {
   const slugs = listLessonSlugs();
@@ -48,14 +54,14 @@ export async function buildSite(): Promise<string[]> {
   // Load (and validate) all lessons up front so a bad lesson fails before any build work.
   for (const slug of slugs) await validateLesson(slug);
 
-  rmSync(SITE_DIR, { recursive: true, force: true });
-  mkdirSync(SITE_DIR, { recursive: true });
-  const lessons: Lesson[] = [];
-  for (const slug of slugs) {
-    const { lesson, outDir } = await buildLesson(slug);
-    cpSync(outDir, join(SITE_DIR, slug), { recursive: true });
-    lessons.push(lesson);
-  }
+  const built: { slug: string; lesson: Lesson; outDir: string }[] = [];
+  for (const slug of slugs) built.push({ slug, ...(await buildLesson(slug)) });
+
+  // `site/` may be served live through a bind mount: only touch it once every build has
+  // succeeded, and never replace the directory itself (the mount would keep the deleted one).
+  emptyDir(SITE_DIR);
+  for (const { slug, outDir } of built) cpSync(outDir, join(SITE_DIR, slug), { recursive: true });
+  const lessons = built.map((b) => b.lesson);
   writeFileSync(join(SITE_DIR, 'index.html'), indexHtml(lessons));
   // GitHub Pages: serve files as-is (no Jekyll processing).
   writeFileSync(join(SITE_DIR, '.nojekyll'), '');

@@ -30,7 +30,8 @@ export class GeminiTtsClient implements TtsClient {
     apiKey: string,
     readonly model: string = DEFAULT_TTS_MODEL,
   ) {
-    this.ai = new GoogleGenAI({ apiKey });
+    // SDK 3.x defaults to v1, which rejects the TTS config fields.
+    this.ai = new GoogleGenAI({ apiKey, httpOptions: { apiVersion: 'v1beta' } });
   }
 
   async synthesize(req: TtsRequest): Promise<Uint8Array> {

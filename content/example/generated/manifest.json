@@ -1,0 +1,23 @@
+{
+  "scenes": {
+    "intro": {
+      "hello": {
+        "src": "intro/hello.wav",
+        "duration": 2.51,
+        "hash": "d40fc7296b6e2250"
+      },
+      "circle": {
+        "src": "intro/circle.wav",
+        "duration": 2.01,
+        "hash": "f0c0d7ac0c10bccd"
+      }
+    },
+    "explore": {
+      "drag": {
+        "src": "explore/drag.wav",
+        "duration": 2.25,
+        "hash": "25d98012553c9d27"
+      }
+    }
+  }
+}
