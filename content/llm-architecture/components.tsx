@@ -4,16 +4,7 @@
 export { RoundTripAnimation } from './scenes/round-trip';
 export { AttentionByHandAnimation } from './scenes/attention-by-hand';
 export { AttentionAtScaleAnimation } from './scenes/attention-at-scale';
-
-export function BlockAnimation() {
-  return (
-    <svg
-      viewBox="0 0 320 180"
-      role="img"
-      aria-label="TODO: The block, and where 8 billion numbers live"
-    />
-  );
-}
+export { BlockAnimation } from './scenes/block';
 
 export function NextTokenExplorer() {
   return (
