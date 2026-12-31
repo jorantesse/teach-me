@@ -111,8 +111,8 @@
   - Horizontal bars: top 10 tokens plus an "everything else (151,926 tokens)" bar.
   - **Generate mode:** temperature slider 0.2–2.0 in steps of 0.1; "top-p 0.9" toggle with the text "N candidates survive"; a "Sample" button that appends the drawn word to the sentence and keeps a short history of draws. A draw from outside the top 20 shows as "‹something from the tail›" because only the top 20 have names in the data.
   - **Train mode:** pick the true next word from " code", " problem", " compiler", " kitchen". Show probability and loss, and an arrow per bar: size `p − 1` for the true word (pushed up), `p` for the others (pushed down). Temperature is fixed at 1.
-  - Reference line: guessing uniformly over the vocabulary has a loss of 11.9. " kitchen" scores 11.0, so the model finds it barely more likely than a random token.
-- **Checkpoint:** "At which temperature does the tail outweigh the top 20? And why would you want a coding agent well below it?" (From the data: tail mass passes 50% between 1.0 and 1.1.)
+  - Reference line: guessing uniformly over the vocabulary has a loss of 11.9. " kitchen" scores 11.0, so the model gives it only about 2.5 times the probability of a uniform guess.
+- **Checkpoint:** "At which temperature does "everything else" outweigh the ten named words? And why would you want a coding agent well below it?" (From the data: the mass outside the top 10 is 48.8% at 1.0 and 61.7% at 1.1.)
 
 ### 6. `variants` — Same skeleton, swapped parts
 
@@ -139,7 +139,7 @@
 - **Word budget:** ~140 (intro)
 - **Beats (intro narration):**
   1. A 32 GB consumer GPU like the RTX 5090 has one hard budget. Two things fill it: weights, and the KV cache.
-  2. Weights are parameters times bits. Quantization stores small integers plus a shared scale: a bit of rounding error for about a quarter of the size. (On screen, toy: `[0.12, -0.50, 0.33, 0.07]`, scale 0.0714 → integers `[2, -7, 5, 1]` → back to `[0.14, -0.50, 0.36, 0.07]`.)
+  2. Weights are parameters times bits. Quantization stores small integers plus a shared scale: a bit of rounding error, and at four bits the file is about 30% of its 16-bit size. (On screen, toy: `[0.12, -0.50, 0.33, 0.07]`, scale 0.0714 → integers `[2, -7, 5, 1]` → back to `[0.14, -0.50, 0.36, 0.07]`.)
   3. Speed has a ceiling too. Each new token has to read every active weight from memory once. The card moves 1,792 GB per second, so divide by the active bytes. Bandwidth is the limit here, not math.
   4. Pick a model, a precision and a context length. Find the config that fits a 256K context.
 - **Visual / interaction:**
@@ -149,7 +149,7 @@
   - A "show the math" line with the current numbers filled in.
   - Bonus chip "DeepSeek-V4-Flash": 159.6 GB on disk as published. Result: "you're going to need a bigger boat". No cache or speed shown.
   - Formulas and data are in "Reference data".
-- **Checkpoint:** "Exactly one of the five models holds a 256K context here. Which one, and which two design choices from the previous scene make that possible?" (Answer: Qwen3.6-35B-A3B at 4-bit, ~27 GiB. Linear attention layers and few key/value heads keep the cache at 5 GiB. Mixture of experts helps its speed, not its fit.)
+- **Checkpoint:** "Exactly one of the five models holds a 256K context here. Which one, and which two choices in its attention layers make that possible?" (Answer: Qwen3.6-35B-A3B at 4-bit, ~27 GiB. Linear attention layers and few key/value heads keep the cache at 5 GiB. Mixture of experts helps its speed, not its fit.)
 
 ### 8. `who-does-what` — Who works on which part
 
