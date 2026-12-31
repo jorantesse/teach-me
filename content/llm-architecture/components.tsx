@@ -3,12 +3,7 @@
 // Placeholders below are replaced one by one via the animate-scene skill.
 export { RoundTripAnimation } from './scenes/round-trip';
 export { AttentionByHandAnimation } from './scenes/attention-by-hand';
-
-export function AttentionAtScaleAnimation() {
-  return (
-    <svg viewBox="0 0 320 180" role="img" aria-label="TODO: 32 heads, positions, and a cache" />
-  );
-}
+export { AttentionAtScaleAnimation } from './scenes/attention-at-scale';
 
 export function BlockAnimation() {
   return (
