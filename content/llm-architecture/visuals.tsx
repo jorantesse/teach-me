@@ -89,6 +89,7 @@ export function TokenChip({ text, x, y, variant = 'prompt', ...rest }: TokenChip
     <g transform={place(x, y)} {...rest}>
       <rect
         className="chip-box"
+        y={0} // Scenes tween it; GSAP needs a value to go back to.
         width={w}
         height={CHIP_H}
         rx={3}
@@ -687,12 +688,19 @@ export const DRAWN_LINE = { pathLength: 100, strokeDasharray: 100, fill: 'none' 
 
 export interface Cues {
   /**
-   * Time at which `phrase` is roughly spoken in a segment (from its position in the text), or
-   * the segment's start without a phrase. `offset` is in seconds at the estimated pace.
+   * Time at which `phrase` is roughly spoken in a segment (from its position in the text,
+   * allowing for pauses at punctuation), or the segment's start without a phrase. `offset` is
+   * in seconds at the estimated pace.
    */
   at: (segmentId: string, phrase?: string, offset?: number) => number;
   /** A duration in seconds at the estimated pace, shortened if the real audio is faster. */
   dur: (segmentId: string, seconds: number) => number;
+}
+
+/** Rough speaking time of `text`, in characters: the voice pauses after sentences and commas. */
+function spokenLength(text: string): number {
+  const pauses = (marks: RegExp) => text.match(marks)?.length ?? 0;
+  return text.length + 8 * pauses(/[.:;?!]"?(?=\s)/g) + 3 * pauses(/,"?(?=\s)/g);
 }
 
 /**
@@ -717,7 +725,8 @@ export function narrationCues(segments: readonly SegmentTiming[]): Cues {
       const seg = find(id);
       const i = phrase === undefined ? 0 : seg.text.indexOf(phrase);
       if (i < 0) console.warn(`Cue "${phrase}" is not in the text of segment "${id}"`);
-      return seg.start + (Math.max(0, i) / seg.text.length) * seg.duration + dur(id, offset);
+      const spoken = spokenLength(seg.text.slice(0, Math.max(0, i))) / spokenLength(seg.text);
+      return seg.start + spoken * seg.duration + dur(id, offset);
     },
   };
 }
