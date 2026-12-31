@@ -98,7 +98,7 @@ const V_X = 122;
 const OUT_X = 224;
 
 export function AttentionByHandAnimation() {
-  const ref = useSceneTimeline<SVGSVGElement>((tl, segments) => {
+  const ref = useSceneTimeline<SVGSVGElement>((tl, segments, { reducedMotion }) => {
     const { at, dur } = narrationCues(segments);
     /** First appearance of an element (also hides it from the start). */
     const show = (
@@ -374,12 +374,15 @@ export function AttentionByHandAnimation() {
 
     // one-liner — the grid becomes the left factor; the code lights up in running order.
     s = 'one-liner';
+    // The sentence is short, so the grid already leaves during "No spoilers". Not with reduced
+    // motion, where the last frame of causal-mask has to show the mask.
+    const leave = reducedMotion ? at(s) : at('causal-mask', 'No spoilers');
     fade(
       ['.grid-row-label', '.grid-col-label', '.own-row-ring', '.zero', '.panel', '.real-badge'],
       0,
       s,
-      at(s),
-      0.2,
+      leave,
+      0.4,
     );
     tl.to(
       '.grid',
@@ -387,21 +390,21 @@ export function AttentionByHandAnimation() {
         x: SMALL.x,
         y: SMALL.y,
         scale: SMALL.scale,
-        duration: dur(s, 0.6),
+        duration: dur(s, 1),
         ease: 'power2.inOut',
       },
-      at(s, undefined, 0.15),
+      leave + dur(s, 0.15),
     );
-    show('.code', s, at(s, undefined, 0.6), 0.3);
-    const run = at(s, undefined, 0.95);
+    show('.code', s, leave + dur(s, 1), 0.3);
+    const run = at(s, undefined, 0.3);
     STEPS.forEach((_, i) => {
-      draw(`.step-line-${i}`, s, run + dur(s, i * 0.4), 0.3);
-      show(`.step-name-${i}`, s, run + dur(s, i * 0.4), 0.25);
+      draw(`.step-line-${i}`, s, run + dur(s, i * 0.6), 0.45);
+      show(`.step-name-${i}`, s, run + dur(s, i * 0.6), 0.35);
     });
-    show('.shape-weights', s, run + dur(s, 1.2), 0.25);
-    show('.v-part', s, run + dur(s, 1.6), 0.25);
-    show('.out-part', s, run + dur(s, 2.05), 0.2);
-    show('.out-strip', s, run + dur(s, 2.05), 0.15, 0.04);
+    show('.shape-weights', s, run + dur(s, 1.8), 0.35);
+    show('.v-part', s, run + dur(s, 2.4), 0.35);
+    show('.out-part', s, run + dur(s, 2.95), 0.3);
+    show('.out-strip', s, run + dur(s, 2.95), 0.2, 0.05);
   });
 
   const line = { ...DRAWN_LINE, stroke: 'var(--tm-muted)', strokeWidth: 1.25 } as const;

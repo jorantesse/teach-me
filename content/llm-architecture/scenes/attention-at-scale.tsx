@@ -294,7 +294,7 @@ export function AttentionAtScaleAnimation() {
     show(['.dial', '.legend', '.score', '.toy-badge'], s, at(s, undefined, 0.52), 0.25);
     /** "bug" ducks below the row and "is not" closes the gap, or the reverse. */
     const swap = (pos: number, there: boolean) => {
-      const [down, across] = [dur(s, 0.2), dur(s, 0.4)];
+      const [down, across] = [dur(s, 0.3), dur(s, 0.6)];
       const ease = 'power1.inOut';
       tl.to(`.chip-${BUG}`, { y: CHIPS_Y + 18, duration: down, ease }, pos)
         .to(`.chip-${BUG}`, { x: chipX(there ? NOT : BUG), duration: across, ease }, pos + down)
@@ -306,10 +306,11 @@ export function AttentionAtScaleAnimation() {
     };
     swap(at(s, 'has no idea', -0.1), true);
     show('.any-place', s, at(s, 'no idea'), 0.3);
-    swap(at(s, 'tokens are', -0.1), false);
 
     // rotate-vectors — both arrows turn 10° per position; "it" keeps going until position 8.
     s = 'rotate-vectors';
+    // "bug" goes home only now: the segment before is too short for both moves.
+    swap(at(s), false);
     fade('.any-place', 0, s, at(s), 0.2);
     tl.set(['.arm-key', '.arm-query', '.spin', '.upright'], { rotation: 0, svgOrigin: '0 0' }, 0);
     show('.angles', s, at(s, 'each query'), 0.3);
@@ -427,15 +428,15 @@ export function AttentionAtScaleAnimation() {
     tl.fromTo(
       '.gauge-fill',
       { attr: { width: 30 } },
-      { attr: { width: 150 }, duration: dur(s, 1.25), ease: 'steps(5)' },
+      { attr: { width: 150 }, duration: dur(s, 0.9), ease: 'steps(5)' },
       eat,
     );
     for (let i = 1; i <= 5; i++) {
-      const t = eat + dur(s, i * 0.25);
+      const t = eat + dur(s, i * 0.18);
       tl.set('.new-number', { textContent: `1,00${i}` }, t);
       tl.set('.new-column', { opacity: 0.25 }, t).to(
         '.new-column',
-        { opacity: 1, duration: dur(s, 0.18) },
+        { opacity: 1, duration: dur(s, 0.13) },
         t,
       );
     }

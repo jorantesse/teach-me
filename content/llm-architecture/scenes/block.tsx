@@ -509,7 +509,8 @@ export function BlockAnimation() {
         );
       before += row.sum;
     });
-    show('.total-line', s, at(s, 'eight point', -0.1), 0.25);
+    // The voice pauses for effect before the total.
+    show('.total-line', s, at(s, 'eight point', 0.8), 0.25);
     show('.published', s, at(s, 'Exactly'), 0.3);
 
     // mlp-share — the bar grows up and gets its labels.
