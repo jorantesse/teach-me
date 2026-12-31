@@ -14,6 +14,8 @@
   box-sizing: border-box;
   min-height: 100dvh;
   display: grid;
+  /* minmax(0, …) lets the scene list scroll instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto auto 1fr auto;
   gap: 1rem;
   /* Full-bleed background, content capped at 64rem. */
@@ -140,6 +142,8 @@
   overflow-x: auto;
 }
 .tm-scene-button {
+  /* Contains the visually hidden labels so the list's scrolling clips them. */
+  position: relative;
   display: flex;
   align-items: center;
   gap: 0.5rem;

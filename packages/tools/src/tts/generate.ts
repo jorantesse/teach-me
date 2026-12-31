@@ -16,6 +16,8 @@ export interface GenerateOptions {
   client: TtsClient;
   /** Regenerate every segment, ignoring cached hashes. */
   force?: boolean;
+  /** Only generate this scene; other scenes' existing audio is kept as-is. */
+  scene?: string;
   log?: (msg: string) => void;
 }
 
@@ -68,7 +70,11 @@ async function listFiles(dir: string): Promise<string[]> {
  * Audio lives at `<scene>/<segment>.wav`; manifest `src`s are relative to the manifest.
  */
 export async function generateNarration(opts: GenerateOptions): Promise<GenerateResult> {
-  const { lesson, outDir, client, force = false, log = () => {} } = opts;
+  const { lesson, outDir, client, force = false, scene: onlyScene, log = () => {} } = opts;
+  if (onlyScene !== undefined && !lesson.scenes.some((s) => s.id === onlyScene)) {
+    const ids = lesson.scenes.map((s) => s.id).join(', ');
+    throw new Error(`Unknown scene "${onlyScene}" (scenes: ${ids})`);
+  }
   const manifestPath = join(outDir, MANIFEST_FILE);
   const previous = await readManifest(manifestPath);
   const voice = lesson.narration?.voice ?? DEFAULT_VOICE;
@@ -82,6 +88,11 @@ export async function generateNarration(opts: GenerateOptions): Promise<Generate
   };
 
   for (const { sceneId, segment } of allSegments(lesson)) {
+    if (onlyScene !== undefined && sceneId !== onlyScene) {
+      const kept = previous.scenes[sceneId];
+      if (kept) manifest.scenes[sceneId] = kept;
+      continue;
+    }
     const key = `${sceneId}/${segment.id}`;
     const src = `${key}${AUDIO_EXT}`;
     const file = join(outDir, sceneId, `${segment.id}${AUDIO_EXT}`);
