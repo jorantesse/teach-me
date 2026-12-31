@@ -1,4 +1,4 @@
-import { GoogleGenAI } from '@google/genai';
+import { GoogleGenAI, type Part } from '@google/genai';
 import { parsePcmMimeType, pcmToWav } from './wav.js';
 
 export interface TtsRequest {
@@ -17,10 +17,13 @@ export interface TtsClient {
 
 export const DEFAULT_TTS_MODEL = 'gemini-3.8-flash-tts';
 
-/** Gemini's TTS models take delivery instructions as a prompt prefix. */
-export function ttsPrompt({ text, style }: TtsRequest): string {
-  const s = style?.trim().replace(/[\s:]+$/, '');
-  return s ? `${s}: ${text}` : text;
+/**
+ * Gemini 3.8 TTS speaks `text` verbatim, so delivery instructions must go in
+ * `speechMetadata.style`; prefixed to the text they'd be read aloud.
+ */
+export function ttsPart({ text, style }: TtsRequest): Part {
+  const s = style?.trim();
+  return s ? { text, speechMetadata: { style: s } } : { text };
 }
 
 export class GeminiTtsClient implements TtsClient {
@@ -37,7 +40,7 @@ export class GeminiTtsClient implements TtsClient {
   async synthesize(req: TtsRequest): Promise<Uint8Array> {
     const res = await this.ai.models.generateContent({
       model: this.model,
-      contents: [{ role: 'user', parts: [{ text: ttsPrompt(req) }] }],
+      contents: [{ role: 'user', parts: [ttsPart(req)] }],
       config: {
         responseModalities: ['AUDIO'],
         speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: req.voice } } },

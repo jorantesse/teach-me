@@ -183,6 +183,17 @@ export function LessonPlayer({ lesson, components, manifest }: LessonPlayerProps
   const atCheckpoint = state.status === 'checkpoint';
   const doneCount = state.completed.filter(Boolean).length;
 
+  // Center the current scene when the list overflows (without scrolling the page).
+  const sceneListRef = useRef<HTMLOListElement>(null);
+  useEffect(() => {
+    const list = sceneListRef.current;
+    const item = list?.children[state.sceneIndex];
+    if (!list || !item) return;
+    const l = list.getBoundingClientRect();
+    const r = item.getBoundingClientRect();
+    list.scrollLeft += r.left + r.width / 2 - (l.left + l.width / 2);
+  }, [state.sceneIndex]);
+
   return (
     <div className="tm-player" data-theme={theme}>
       <header className="tm-header">
@@ -204,7 +215,7 @@ export function LessonPlayer({ lesson, components, manifest }: LessonPlayerProps
         <p className="tm-scenes-count">
           {doneCount} of {lesson.scenes.length} completed
         </p>
-        <ol>
+        <ol ref={sceneListRef}>
           {lesson.scenes.map((s, i) => {
             const current = i === state.sceneIndex;
             const done = state.completed[i];

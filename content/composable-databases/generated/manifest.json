@@ -1,0 +1,245 @@
+{
+  "scenes": {
+    "monolith": {
+      "hook": {
+        "src": "monolith/hook.wav",
+        "duration": 12.17,
+        "hash": "132cb55b65982a5a"
+      },
+      "one-codebase": {
+        "src": "monolith/one-codebase.wav",
+        "duration": 9.15,
+        "hash": "d71392accc61273a"
+      },
+      "layers-top": {
+        "src": "monolith/layers-top.wav",
+        "duration": 14.29,
+        "hash": "7dde0f68639a0ce8"
+      },
+      "layers-bottom": {
+        "src": "monolith/layers-bottom.wav",
+        "duration": 13.88,
+        "hash": "e0592dae02de60ee"
+      },
+      "crack-apart": {
+        "src": "monolith/crack-apart.wav",
+        "duration": 10.08,
+        "hash": "be07e2b2ab61550f"
+      }
+    },
+    "arrow": {
+      "converter-tangle": {
+        "src": "arrow/converter-tangle.wav",
+        "duration": 17.95,
+        "hash": "45cb26fa6fd09d53"
+      },
+      "arrow-bus": {
+        "src": "arrow/arrow-bus.wav",
+        "duration": 8.25,
+        "hash": "43a5cd4c1ebdb31d"
+      },
+      "pivot-columns": {
+        "src": "arrow/pivot-columns.wav",
+        "duration": 12.29,
+        "hash": "198f6d3f7875a97c"
+      },
+      "show-offsets": {
+        "src": "arrow/show-offsets.wav",
+        "duration": 15.7,
+        "hash": "8ac956044090f416"
+      },
+      "zero-copy": {
+        "src": "arrow/zero-copy.wav",
+        "duration": 14.26,
+        "hash": "c7647814a24d2f46"
+      },
+      "flight-adbc": {
+        "src": "arrow/flight-adbc.wav",
+        "duration": 14.36,
+        "hash": "10fa12de3542e78d"
+      },
+      "usb-port": {
+        "src": "arrow/usb-port.wav",
+        "duration": 10.07,
+        "hash": "e908e8abf8af447a"
+      }
+    },
+    "analytical-storage": {
+      "object-storage": {
+        "src": "analytical-storage/object-storage.wav",
+        "duration": 14.72,
+        "hash": "90ef38de5189b5c9"
+      },
+      "parquet-files": {
+        "src": "analytical-storage/parquet-files.wav",
+        "duration": 7.32,
+        "hash": "82ea9dfe1c04c9ca"
+      },
+      "row-group-stats": {
+        "src": "analytical-storage/row-group-stats.wav",
+        "duration": 17.14,
+        "hash": "d77a5815e9c2f0fd"
+      },
+      "not-a-table": {
+        "src": "analytical-storage/not-a-table.wav",
+        "duration": 11.03,
+        "hash": "70ed05789e975ccc"
+      },
+      "metadata-tree": {
+        "src": "analytical-storage/metadata-tree.wav",
+        "duration": 16.41,
+        "hash": "657923d7052a13ee"
+      },
+      "pointer-swap": {
+        "src": "analytical-storage/pointer-swap.wav",
+        "duration": 19.53,
+        "hash": "c0017ae78e776626"
+      },
+      "open-storage": {
+        "src": "analytical-storage/open-storage.wav",
+        "duration": 8.46,
+        "hash": "5a7cf623bc99cd42"
+      }
+    },
+    "transactional-storage": {
+      "oltp-needs": {
+        "src": "transactional-storage/oltp-needs.wav",
+        "duration": 10.99,
+        "hash": "a584c23f150bc31f"
+      },
+      "wal-memtable": {
+        "src": "transactional-storage/wal-memtable.wav",
+        "duration": 15.27,
+        "hash": "23b98eb720ac2ae5"
+      },
+      "flush-sstable": {
+        "src": "transactional-storage/flush-sstable.wav",
+        "duration": 4.39,
+        "hash": "3db139e4aa086efc"
+      },
+      "compaction": {
+        "src": "transactional-storage/compaction.wav",
+        "duration": 12.44,
+        "hash": "5905514ce800f4f3"
+      },
+      "rows-as-keys": {
+        "src": "transactional-storage/rows-as-keys.wav",
+        "duration": 11.94,
+        "hash": "9479c82f7dfd2e8a"
+      },
+      "split-ranges": {
+        "src": "transactional-storage/split-ranges.wav",
+        "duration": 3.46,
+        "hash": "65d74d1ae99a51f7"
+      },
+      "raft-replicate": {
+        "src": "transactional-storage/raft-replicate.wav",
+        "duration": 18.39,
+        "hash": "be4d5c8f31c2e3fe"
+      },
+      "kv-plus-raft": {
+        "src": "transactional-storage/kv-plus-raft.wav",
+        "duration": 7.24,
+        "hash": "6f33fedb6ecabc16"
+      }
+    },
+    "query-engine": {
+      "parse-ast": {
+        "src": "query-engine/parse-ast.wav",
+        "duration": 16.55,
+        "hash": "2c9802a407f9477f"
+      },
+      "logical-plan": {
+        "src": "query-engine/logical-plan.wav",
+        "duration": 5.74,
+        "hash": "6c97e9a668c8877a"
+      },
+      "optimize-pushdown": {
+        "src": "query-engine/optimize-pushdown.wav",
+        "duration": 15.99,
+        "hash": "8166a32bffa01e3a"
+      },
+      "substrait": {
+        "src": "query-engine/substrait.wav",
+        "duration": 11.29,
+        "hash": "bdb1c882d2038bf9"
+      },
+      "execute-batches": {
+        "src": "query-engine/execute-batches.wav",
+        "duration": 18.5,
+        "hash": "e6c08d61bd5dc9ed"
+      },
+      "wire-protocol": {
+        "src": "query-engine/wire-protocol.wav",
+        "duration": 13.1,
+        "hash": "4e69e058f1a04ad7"
+      }
+    },
+    "case-studies": {
+      "palette": {
+        "src": "case-studies/palette.wav",
+        "duration": 10.29,
+        "hash": "3ad5e57948fb7519"
+      },
+      "influxdb": {
+        "src": "case-studies/influxdb.wav",
+        "duration": 18.28,
+        "hash": "30a81f987c1dd0c6"
+      },
+      "cockroach-tidb": {
+        "src": "case-studies/cockroach-tidb.wav",
+        "duration": 23.48,
+        "hash": "cd3f9c702d973f76"
+      },
+      "accelerators": {
+        "src": "case-studies/accelerators.wav",
+        "duration": 17.17,
+        "hash": "c291630669e600fe"
+      },
+      "long-tail": {
+        "src": "case-studies/long-tail.wav",
+        "duration": 10.02,
+        "hash": "8d7175aa65567f76"
+      }
+    },
+    "assemble": {
+      "your-turn": {
+        "src": "assemble/your-turn.wav",
+        "duration": 11.5,
+        "hash": "8137e968350b443e"
+      }
+    },
+    "hard-parts": {
+      "seams": {
+        "src": "hard-parts/seams.wav",
+        "duration": 6.84,
+        "hash": "2998772e982fd1fa"
+      },
+      "transactions": {
+        "src": "hard-parts/transactions.wav",
+        "duration": 8.31,
+        "hash": "4fa5c1bacfa28ddb"
+      },
+      "optimizer-quality": {
+        "src": "hard-parts/optimizer-quality.wav",
+        "duration": 8.58,
+        "hash": "d0d5d8f6978c71a7"
+      },
+      "operations": {
+        "src": "hard-parts/operations.wav",
+        "duration": 7.38,
+        "hash": "7af5ce61e63b66f9"
+      },
+      "boundaries": {
+        "src": "hard-parts/boundaries.wav",
+        "duration": 11.12,
+        "hash": "1d39e17f3c552729"
+      },
+      "close": {
+        "src": "hard-parts/close.wav",
+        "duration": 6.94,
+        "hash": "909b38ffefc5a536"
+      }
+    }
+  }
+}

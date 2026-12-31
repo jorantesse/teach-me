@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { Lesson, NarrationManifest } from '@teach-me/lesson';
 import type { TtsClient, TtsRequest } from './client.js';
-import { ttsPrompt } from './client.js';
+import { ttsPart } from './client.js';
 import { DEFAULT_VOICE, generateNarration } from './generate.js';
 import { parsePcmMimeType, pcmToWav, wavDuration } from './wav.js';
 
@@ -124,6 +124,28 @@ describe('generateNarration', () => {
     expect(res.generated).toEqual(['play/drag']);
   });
 
+  it('limits generation to one scene and keeps audio of the others', async () => {
+    const first = new FakeTts();
+    await generateNarration({ lesson: lesson(), outDir: dir, client: first, scene: 'intro' });
+    expect(first.calls).toHaveLength(2);
+    expect(Object.keys((await readManifest()).scenes)).toEqual(['intro']);
+
+    const res = await generateNarration({
+      lesson: lesson(),
+      outDir: dir,
+      client: new FakeTts('fake-tts-2'),
+      scene: 'play',
+    });
+    expect(res.generated).toEqual(['play/drag']);
+    expect(res.removed).toEqual([]);
+    expect(await files()).toEqual(['intro/hello.wav', 'intro/more.wav', 'play/drag.wav']);
+    expect(Object.keys((await readManifest()).scenes)).toEqual(['intro', 'play']);
+
+    await expect(
+      generateNarration({ lesson: lesson(), outDir: dir, client: first, scene: 'nope' }),
+    ).rejects.toThrow(/Unknown scene "nope"/);
+  });
+
   it('removes orphaned audio and emptied scene folders', async () => {
     await generateNarration({ lesson: lesson(), outDir: dir, client: new FakeTts() });
     await writeFile(join(dir, 'stray.wav'), '');
@@ -167,8 +189,11 @@ describe('wav helpers', () => {
     expect(() => wavDuration(new Uint8Array(8))).toThrow();
   });
 
-  it('prefixes style instructions to the prompt', () => {
-    expect(ttsPrompt({ text: 'Hi.', voice: 'Kore' })).toBe('Hi.');
-    expect(ttsPrompt({ text: 'Hi.', voice: 'Kore', style: 'Say warmly:' })).toBe('Say warmly: Hi.');
+  it('keeps style instructions out of the spoken text', () => {
+    expect(ttsPart({ text: 'Hi.', voice: 'Kore' })).toEqual({ text: 'Hi.' });
+    expect(ttsPart({ text: 'Hi.', voice: 'Kore', style: ' Warm ' })).toEqual({
+      text: 'Hi.',
+      speechMetadata: { style: 'Warm' },
+    });
   });
 });
