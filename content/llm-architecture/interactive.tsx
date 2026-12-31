@@ -29,9 +29,14 @@ export interface SegmentedProps<T extends string> {
   legend: string;
   hideLegend?: boolean;
   options: readonly SegmentedOption<T>[];
-  value: T;
+  /** Null when nothing is chosen, e.g. because every option is disabled. */
+  value: T | null;
   /** Also called when the current option is clicked again. */
   onChange: (value: T) => void;
+  /** `grid`: separate buttons in two columns, for labels too long to share a row. */
+  layout?: 'row' | 'grid';
+  /** Below the options and read out with the group, e.g. why some of them are disabled. */
+  note?: ReactNode;
   lit?: boolean;
 }
 
@@ -42,13 +47,16 @@ export function Segmented<T extends string>({
   options,
   value,
   onChange,
+  layout = 'row',
+  note,
   lit: isLit = false,
 }: SegmentedProps<T>) {
   const name = useId();
+  const noteId = useId();
   return (
-    <fieldset className="la-segmented">
+    <fieldset className="la-segmented" aria-describedby={note === undefined ? undefined : noteId}>
       <legend className={hideLegend ? 'tm-visually-hidden' : 'la-label'}>{legend}</legend>
-      <div className="la-segments" {...lit(isLit)}>
+      <div className="la-segments" data-layout={layout} {...lit(isLit)}>
         {options.map((o) => (
           <label key={o.value} className="la-segment">
             <input
@@ -64,6 +72,11 @@ export function Segmented<T extends string>({
           </label>
         ))}
       </div>
+      {note !== undefined && (
+        <p id={noteId} className="la-note la-segmented-note">
+          {note}
+        </p>
+      )}
     </fieldset>
   );
 }
