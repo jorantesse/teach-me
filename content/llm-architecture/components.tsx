@@ -1,9 +1,7 @@
-// Scene components for llm-architecture.
-// All placeholders for now; each is replaced via the animate-scene skill.
-
-export function RoundTripAnimation() {
-  return <svg viewBox="0 0 320 180" role="img" aria-label="TODO: One prompt, one round trip" />;
-}
+// Scene components for llm-architecture: one file per scene in ./scenes, re-exported here.
+// Shared look (chips, strips, model parts, narration cues) lives in ./visuals.tsx.
+// Placeholders below are replaced one by one via the animate-scene skill.
+export { RoundTripAnimation } from './scenes/round-trip';
 
 export function AttentionByHandAnimation() {
   return <svg viewBox="0 0 320 180" role="img" aria-label="TODO: Attention, by hand" />;
