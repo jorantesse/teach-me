@@ -6,11 +6,8 @@ export { RoundTripAnimation } from './scenes/round-trip';
 export { AttentionByHandAnimation } from './scenes/attention-by-hand';
 export { AttentionAtScaleAnimation } from './scenes/attention-at-scale';
 export { BlockAnimation } from './scenes/block';
+export { VariantsAnimation } from './scenes/variants';
 export { NextTokenExplorer } from './scenes/next-token';
-
-export function VariantsAnimation() {
-  return <svg viewBox="0 0 320 180" role="img" aria-label="TODO: Same skeleton, swapped parts" />;
-}
 
 export function WillItFitExplorer() {
   return <svg viewBox="0 0 320 180" role="img" aria-label="TODO: Will it run on 32 GB?" />;
