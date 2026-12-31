@@ -1,0 +1,445 @@
+/* Scene 5. One column on a phone; controls beside the chart when the stage is wide enough. */
+
+.nt {
+  container-type: inline-size;
+  align-self: start;
+  width: 100%;
+  --nt-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace;
+  --nt-hatch: repeating-linear-gradient(
+    135deg,
+    var(--tm-muted) 0 3px,
+    color-mix(in srgb, var(--tm-muted) 45%, var(--tm-surface)) 3px 6px
+  );
+}
+.nt-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.625rem;
+  padding: 0.75rem;
+}
+
+.nt-mode .la-segment {
+  flex-basis: 0;
+}
+
+/* The prompt and its next word */
+.nt-sentence {
+  margin: 0;
+  /* Room for two lines, so a long draw doesn't move the controls. */
+  min-height: 3rem;
+  font-family: var(--nt-mono);
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+}
+.nt-chip {
+  display: inline-block;
+  vertical-align: top;
+  padding: 0 0.3rem;
+  border: 2px solid var(--tm-accent);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--tm-accent) 16%, var(--tm-surface));
+  font-family: var(--nt-mono);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.2rem;
+  white-space: nowrap;
+}
+.nt-chip[data-tail] {
+  border-color: var(--tm-muted);
+  border-style: dashed;
+  background: none;
+  font-family: inherit;
+  font-weight: 600;
+}
+.nt-sentence .nt-chip[data-tail] {
+  font-family: system-ui, sans-serif;
+  font-style: italic;
+}
+.nt-chip[data-empty] {
+  min-width: 3rem;
+  border-color: var(--tm-muted);
+  border-style: dashed;
+  background: none;
+  color: var(--tm-muted);
+  text-align: center;
+}
+.nt-chip[data-true]::before {
+  content: '✓ ' / '';
+}
+.nt-new {
+  animation: nt-pop 0.2s ease-out;
+}
+@keyframes nt-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+/* Controls */
+.nt-panel {
+  display: grid;
+  gap: 0.25rem;
+}
+.nt-sample {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+.nt-history {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.375rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+  white-space: nowrap;
+}
+ol.nt-history {
+  /* Older draws fade out at the edge. */
+  mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
+}
+.nt-history li {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.375rem;
+}
+.nt-history .nt-chip {
+  border-width: 1px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+.nt-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.125rem 1rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+}
+.nt-legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+/* Balance strip and loss gauge */
+.nt-result {
+  display: grid;
+  gap: 0.5rem;
+}
+.nt-result .la-swap > * {
+  align-self: end;
+}
+.nt-strip {
+  position: relative;
+  display: flex;
+  gap: 2px;
+  height: 1.125rem;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--tm-muted) 14%, transparent);
+}
+.nt-strip > span {
+  min-width: 0;
+  border-radius: 4px;
+  background: var(--tm-accent);
+  transition: width 0.15s ease-out;
+}
+.nt-strip > .nt-rest {
+  background: var(--nt-hatch);
+}
+.nt-strip > i {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--tm-text);
+  box-shadow: 0 0 0 1px var(--tm-surface);
+}
+.nt-ends {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin: 0.3rem 0 0;
+  white-space: nowrap;
+  color: var(--tm-muted);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+.nt-ends [data-wins] {
+  color: var(--tm-text);
+  font-weight: 700;
+}
+.nt-ends .la-readout {
+  color: var(--tm-text);
+}
+.nt-gauge {
+  height: 0.75rem;
+  margin: 0.375rem 0;
+}
+
+/* Bars */
+.nt-chart {
+  --nt-cols: 5.4rem 2.7rem minmax(0, 1fr) 3.1rem;
+  position: relative;
+  font-variant-numeric: tabular-nums;
+}
+.nt-chart[data-mode='train'] {
+  --nt-cols: 5.4rem 2.7rem 1.25rem minmax(0, 1fr) 3.1rem;
+}
+.nt-head,
+.nt-row {
+  display: grid;
+  grid-template-columns: var(--nt-cols);
+  align-items: center;
+  column-gap: 0.375rem;
+}
+.nt-head {
+  color: var(--tm-muted);
+  font-size: 0.8125rem;
+}
+.nt-head > :first-child {
+  grid-column: 1 / 3;
+  text-align: right;
+}
+.nt-head > :last-child {
+  grid-column: -3 / -1;
+  text-align: right;
+}
+.nt-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.nt-row {
+  position: relative;
+  height: 1.1875rem;
+  border-radius: 4px;
+}
+.nt-label {
+  overflow-wrap: normal;
+  font-family: var(--nt-mono);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.nt-score,
+.nt-percent {
+  font-size: 0.8125rem;
+  text-align: right;
+  white-space: nowrap;
+}
+.nt-score {
+  color: var(--tm-muted);
+}
+.nt-percent {
+  font-weight: 600;
+}
+.nt-track {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  height: 0.8125rem;
+  border-radius: 0 4px 4px 0;
+  background: color-mix(in srgb, var(--tm-muted) 14%, transparent);
+}
+.nt-bar {
+  flex: none;
+  /* Visible, however small the share. */
+  min-width: 2px;
+  height: 100%;
+  border-radius: 0 4px 4px 0;
+  background: var(--tm-accent);
+  transition: width 0.15s ease-out;
+}
+.nt-rank {
+  color: var(--tm-text);
+  font-size: 0.75rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+.nt-row[data-cut] .nt-bar {
+  min-width: 0;
+}
+.nt-row[data-cut] .nt-label,
+.nt-row[data-cut] .nt-percent {
+  color: var(--tm-muted);
+  font-weight: 400;
+}
+.nt-row[data-cut]:not([data-rest]) .nt-label {
+  text-decoration: line-through;
+}
+.nt-gap {
+  height: 1.1875rem;
+  padding-left: 0.5rem;
+  color: var(--tm-muted);
+  font-size: 0.8125rem;
+}
+.nt-row[data-rest] {
+  height: 2.375rem;
+  margin-top: 2px;
+}
+.nt-row[data-rest] .nt-label {
+  grid-column: 1 / 3;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.nt-label small {
+  display: block;
+  color: var(--tm-muted);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+.nt-row[data-rest] .nt-bar {
+  background: var(--nt-hatch);
+}
+.nt-row[data-true],
+.nt-row[data-drawn],
+.nt-row[data-lit] {
+  /* The frame gets some air; the columns stay where they are. */
+  margin-inline: -5px;
+  padding-inline: 5px;
+}
+.nt-row[data-true] {
+  background: color-mix(in srgb, var(--tm-accent) 16%, transparent);
+  box-shadow: 0 0 0 1.5px var(--tm-accent);
+}
+.nt-row[data-true] .nt-label,
+.nt-row[data-drawn] .nt-label {
+  font-weight: 700;
+}
+.nt-row[data-drawn] {
+  background: color-mix(in srgb, var(--tm-accent) 16%, transparent);
+  box-shadow: inset 4px 0 0 var(--tm-accent);
+}
+.nt-flash {
+  position: absolute;
+  inset: 0;
+  border-radius: 4px;
+  background: var(--tm-accent);
+  opacity: 0;
+  pointer-events: none;
+  animation: nt-flash 0.45s ease-out;
+}
+@keyframes nt-flash {
+  from {
+    opacity: 0.45;
+  }
+}
+
+.nt-push {
+  display: block;
+  width: 1.25rem;
+  height: 1.125rem;
+  color: var(--tm-muted);
+}
+.nt-push[data-up] {
+  color: var(--tm-accent);
+}
+
+/* The narration points at a whole column */
+.nt-column {
+  position: absolute;
+  inset: 1.25rem 0 0;
+  display: grid;
+  grid-template-columns: var(--nt-cols);
+  column-gap: 0.375rem;
+  pointer-events: none;
+}
+.nt-column > span {
+  margin: 0 -2px;
+  border: 2px dashed var(--tm-accent);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--tm-accent) 12%, transparent);
+}
+.nt-column > [data-column='scores'] {
+  grid-column: 2;
+  /* "Everything else" has no score. */
+  margin-bottom: 3.75rem;
+}
+.nt-column > [data-column='bars'] {
+  grid-column: -3;
+}
+.nt-column > [data-column='arrows'] {
+  grid-column: 3;
+}
+.nt-row[data-lit] {
+  outline-offset: 0;
+}
+
+/* No room beside the percentage on the smallest phones. */
+@container (max-width: 20rem) {
+  .nt-rank {
+    display: none;
+  }
+}
+
+@container (min-width: 42rem) {
+  .nt-layout {
+    grid-template-columns: 17rem minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    gap: 1rem 1.75rem;
+    padding: 1rem 1.25rem;
+  }
+  .nt-sentence {
+    align-self: center;
+    min-height: 0;
+  }
+  .nt-panel {
+    gap: 0.75rem;
+  }
+  /* Always on its own line, so its length never moves the Sample button. */
+  .nt-panel .la-switch .la-note {
+    flex-basis: 100%;
+  }
+  .nt-sample {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .nt-history {
+    flex: none;
+    min-height: 1.75rem;
+  }
+  .nt-legend {
+    flex-direction: column;
+  }
+  .nt-row,
+  .nt-gap {
+    height: 1.3125rem;
+  }
+  .nt-chart {
+    --nt-cols: 6.25rem 3.25rem minmax(0, 1fr) 3.75rem;
+  }
+  .nt-chart[data-mode='train'] {
+    --nt-cols: 6.25rem 3.25rem 1.5rem minmax(0, 1fr) 3.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nt-new,
+  .nt-flash {
+    animation: none;
+  }
+  .nt-strip > span,
+  .nt-bar {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  .nt-bar,
+  .nt-strip > span {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+}

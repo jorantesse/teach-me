@@ -1,20 +1,12 @@
 // Scene components for llm-architecture: one file per scene in ./scenes, re-exported here.
 // Shared look (chips, strips, model parts, narration cues) lives in ./visuals.tsx.
+// Controls for interactive scenes live in ./interactive.tsx.
 // Placeholders below are replaced one by one via the animate-scene skill.
 export { RoundTripAnimation } from './scenes/round-trip';
 export { AttentionByHandAnimation } from './scenes/attention-by-hand';
 export { AttentionAtScaleAnimation } from './scenes/attention-at-scale';
 export { BlockAnimation } from './scenes/block';
-
-export function NextTokenExplorer() {
-  return (
-    <svg
-      viewBox="0 0 320 180"
-      role="img"
-      aria-label="TODO: Scores to words, and how it learned them"
-    />
-  );
-}
+export { NextTokenExplorer } from './scenes/next-token';
 
 export function VariantsAnimation() {
   return <svg viewBox="0 0 320 180" role="img" aria-label="TODO: Same skeleton, swapped parts" />;
