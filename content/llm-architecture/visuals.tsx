@@ -1,5 +1,5 @@
 // Shared visual language for the llm-architecture lesson: token chips, vector strips,
-// model parts (embedding / attention / MLP), and narration cues for timelines.
+// the attention grid, model parts (embedding / attention / MLP), and narration cues.
 // Everything draws at local (0, 0) inside a <g>; place it with `x`/`y`, or leave those out
 // and position it with GSAP (don't do both on one element).
 import type { ReactNode, SVGProps } from 'react';
@@ -166,6 +166,192 @@ export function VectorStrip({
         />
       ))}
       <rect width={width} height={height} fill="none" stroke={color} strokeWidth={0.75} />
+    </g>
+  );
+}
+
+export interface NumberStripProps extends Omit<GroupProps, 'values'> {
+  x?: number;
+  y?: number;
+  values: readonly number[];
+  /** Value that gets the strongest shade; use the same one for strips that are compared. */
+  max: number;
+  /** One digit needs about 14 units, "7.9" needs 25. */
+  cellWidth?: number;
+  height?: number;
+}
+
+/** A vector whose numbers are readable, for toy examples. Each number has class `strip-number`. */
+export function NumberStrip({
+  x,
+  y,
+  values,
+  max,
+  cellWidth = 17,
+  height = 20,
+  ...rest
+}: NumberStripProps) {
+  return (
+    <g transform={place(x, y)} {...rest}>
+      <VectorStrip
+        width={values.length * cellWidth}
+        height={height}
+        seed={0}
+        // Kept pale, so the numbers stay readable in light and dark mode.
+        values={values.map((v) => (Math.abs(v) / max) * 0.4)}
+      />
+      {values.map((v, i) => (
+        <text
+          key={i}
+          className="strip-number"
+          x={(i + 0.5) * cellWidth}
+          y={height / 2 + 4}
+          textAnchor="middle"
+          fontFamily={MONO}
+          fontSize={MIN_FONT}
+          fontWeight={600}
+          fill="var(--tm-text)"
+        >
+          {v}
+        </text>
+      ))}
+    </g>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Attention grid
+// ---------------------------------------------------------------------------
+
+const N = PROMPT.length;
+
+export interface AttentionGridProps extends Omit<GroupProps, 'values'> {
+  x?: number;
+  y?: number;
+  /** Cell size; labels are 12 units, so 12 is the smallest size at which they fit. */
+  cell?: number;
+  /**
+   * Weights 0..1, `values[row][column]`, row = the token looking. Rows may stop at the diagonal
+   * (the rest counts as 0). Without values all cells get the same shade: "a score goes here".
+   */
+  values?: readonly (readonly number[])[];
+}
+
+/**
+ * The prompt's 12 × 12 attention grid. (0, 0) is the corner of the cells; the token labels need
+ * 33 units to the left and above. Classes to animate: `grid-cell` (all 144, row by row, so column =
+ * index % 12), `grid-mask` (one hatched cover per row over its future cells, plus the staircase
+ * line), `grid-row-label`, `grid-col-label`.
+ */
+export function AttentionGrid({ x, y, cell = 12, values, ...rest }: AttentionGridProps) {
+  const label = {
+    fontFamily: MONO,
+    fontSize: MIN_FONT,
+    fontWeight: 500,
+    fill: 'var(--tm-text)',
+  } as const;
+  const stairs = PROMPT.map((_, i) => `H${(i + 1) * cell} V${(i + 1) * cell}`).join(' ');
+  return (
+    <g transform={place(x, y)} {...rest}>
+      {PROMPT.map((_, row) =>
+        PROMPT.map((_, col) => (
+          <rect
+            key={`${row}-${col}`}
+            className="grid-cell"
+            x={col * cell + 0.5}
+            y={row * cell + 0.5}
+            width={cell - 1}
+            height={cell - 1}
+            fill="var(--tm-accent)"
+            fillOpacity={values ? 0.06 + 0.94 * (values[row]?.[col] ?? 0) : 0.4}
+          />
+        )),
+      )}
+      {PROMPT.slice(1).map((_, row) => (
+        <g key={row} className="grid-mask">
+          <rect
+            x={(row + 1) * cell}
+            y={row * cell}
+            width={(N - 1 - row) * cell}
+            height={cell}
+            fill="var(--tm-surface)"
+          />
+          <path
+            d={Array.from(
+              { length: N - 1 - row },
+              (_, i) => `M${(row + 1 + i) * cell} ${(row + 1) * cell} l${cell} ${-cell}`,
+            ).join(' ')}
+            stroke="var(--tm-muted)"
+            strokeOpacity={0.45}
+            strokeWidth={0.75}
+          />
+        </g>
+      ))}
+      <path
+        className="grid-mask"
+        d={`M0 0 ${stairs}`}
+        fill="none"
+        stroke="var(--tm-text)"
+        strokeWidth={1.5}
+      />
+      {PROMPT.map(({ text }, i) => (
+        <g key={i}>
+          <text
+            className="grid-row-label"
+            x={-4}
+            y={(i + 0.5) * cell + 4}
+            textAnchor="end"
+            {...label}
+          >
+            {text}
+          </text>
+          <text
+            className="grid-col-label"
+            transform={`translate(${(i + 0.5) * cell + 4} -4) rotate(-90)`}
+            {...label}
+          >
+            {text}
+          </text>
+        </g>
+      ))}
+    </g>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Where the numbers come from
+// ---------------------------------------------------------------------------
+
+export const BADGE_W = 82;
+
+/** Marks numbers as invented ("toy numbers", dashed) or as the running prompt ("real prompt"). */
+export function DataBadge({
+  kind,
+  x,
+  y,
+  ...rest
+}: GroupProps & { kind: 'toy' | 'real'; x?: number; y?: number }) {
+  const real = kind === 'real';
+  return (
+    <g transform={place(x, y)} {...rest}>
+      <rect
+        width={BADGE_W}
+        height={16}
+        rx={8}
+        fill={real ? 'var(--tm-text)' : 'none'}
+        stroke="var(--tm-text)"
+        strokeDasharray={real ? undefined : '3 2'}
+      />
+      <text
+        x={BADGE_W / 2}
+        y={12}
+        textAnchor="middle"
+        fontSize={MIN_FONT}
+        fontWeight={600}
+        fill={real ? 'var(--tm-surface)' : 'var(--tm-text)'}
+      >
+        {real ? 'real prompt' : 'toy numbers'}
+      </text>
     </g>
   );
 }
