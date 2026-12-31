@@ -2,10 +2,7 @@
 // Shared look (chips, strips, model parts, narration cues) lives in ./visuals.tsx.
 // Placeholders below are replaced one by one via the animate-scene skill.
 export { RoundTripAnimation } from './scenes/round-trip';
-
-export function AttentionByHandAnimation() {
-  return <svg viewBox="0 0 320 180" role="img" aria-label="TODO: Attention, by hand" />;
-}
+export { AttentionByHandAnimation } from './scenes/attention-by-hand';
 
 export function AttentionAtScaleAnimation() {
   return (
