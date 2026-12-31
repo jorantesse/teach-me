@@ -465,6 +465,212 @@ export function PartBox({ part, x, y, width, height, label, ...rest }: PartBoxPr
 }
 
 // ---------------------------------------------------------------------------
+// The block: diagram and code
+// ---------------------------------------------------------------------------
+
+/** The two halves of a block, in order. */
+export type HalfId = 'attention' | 'mlp';
+
+const half = (left: number) => ({
+  /** The part's box. */
+  box: { x: left, y: 6, width: 98, height: 30 },
+  /** Where the copy of the vector leaves the stream and goes up (through the norm). */
+  up: left + 12,
+  /** Where the output comes down; the plus sign sits here on the stream. */
+  down: left + 86,
+});
+
+/** Geometry of <BlockDiagram>, in its own units, for placing things on top of it. */
+export const BLOCK = {
+  width: 320,
+  /** Middle of the residual stream. */
+  streamY: 104,
+  attention: half(42),
+  mlp: half(182),
+  strip: { width: 36, height: 16 },
+  /** Left edges of the vector before, between and after the two halves. */
+  stripX: [6, 141, 281],
+  norm: { width: 40, height: 17, y: 58 },
+} as const;
+
+/** What each half adds, and the vector before, between and after: x + diff = next x, cell by cell. */
+const X0 = [0.9, 0.15, 0.5, 0.1, 0.65, 0.25];
+export const BLOCK_DIFFS: Readonly<Record<HalfId, readonly number[]>> = {
+  attention: [0, 0.7, 0, 0, 0, 0.5],
+  mlp: [0, 0, 0, 0.8, 0.25, 0],
+};
+const X1 = X0.map((v, i) => v + (BLOCK_DIFFS.attention[i] ?? 0));
+export const BLOCK_VECTORS: readonly (readonly number[])[] = [
+  X0,
+  X1,
+  X1.map((v, i) => v + (BLOCK_DIFFS.mlp[i] ?? 0)),
+];
+
+export interface BlockDiagramProps extends GroupProps {
+  x?: number;
+  y?: number;
+  /** Box labels, e.g. `{ mlp: 'Experts' }`; `null` leaves a box empty except for its glyph. */
+  labels?: Partial<Record<HalfId, string | null>>;
+  /** Drawn between the lines and the boxes, so it can disappear behind a box. */
+  children?: ReactNode;
+}
+
+/**
+ * One block as a picture of `x = x + attn(norm(x))`, `x = x + mlp(norm(x))`: the residual stream
+ * runs across the full 320 units, each half branches off, goes through its norm and its box, and is
+ * added back. 320 × 112 units; everything is visible until you hide it. Classes to animate:
+ * `block-stream` (a DRAWN_LINE), `block-x-0|1|2` (the vector before, between, after), and per half
+ * (`attention` or `mlp`) `block-<half>` (the box; GSAP x/y start at 0), `block-up-<half>`,
+ * `block-down-<half>` (lines with arrowheads), `block-norm-<half>`, `block-plus-<half>`.
+ * To swap a box's content, fade `block-<half>` and draw at `BLOCK[<half>].box`.
+ */
+export function BlockDiagram({ x, y, labels, children, ...rest }: BlockDiagramProps) {
+  const line = { fill: 'none', stroke: 'var(--tm-text)', strokeWidth: 1.75 } as const;
+  const { streamY, norm, strip } = BLOCK;
+  const halves: readonly HalfId[] = ['attention', 'mlp'];
+  return (
+    <g transform={place(x, y)} {...rest}>
+      <path
+        className="block-stream"
+        d={`M0 ${streamY} H${BLOCK.width}`}
+        {...DRAWN_LINE}
+        stroke="var(--tm-accent)"
+        strokeWidth={6}
+      />
+      {BLOCK_VECTORS.map((values, i) => (
+        <g key={i} className={`block-x-${i}`}>
+          <VectorStrip
+            x={BLOCK.stripX[i] ?? 0}
+            y={streamY - strip.height / 2}
+            {...strip}
+            seed={0}
+            values={values}
+          />
+        </g>
+      ))}
+      {halves.map((id) => {
+        const { box, up, down } = BLOCK[id];
+        const bottom = box.y + box.height;
+        return (
+          <g key={id}>
+            <g className={`block-up-${id}`}>
+              <circle cx={up} cy={streamY} r={3.5} fill="var(--tm-text)" />
+              <path d={`M${up} ${streamY} V${bottom + 6}`} {...line} />
+              <path
+                d={`M${up - 4} ${bottom + 8} L${up} ${bottom + 1} l4 7 Z`}
+                fill="var(--tm-text)"
+              />
+            </g>
+            <g className={`block-down-${id}`}>
+              <path d={`M${down} ${bottom} V${streamY - 14}`} {...line} />
+              <path d={`M${down - 4} ${streamY - 16} l4 7 l4 -7 Z`} fill="var(--tm-text)" />
+            </g>
+            <g className={`block-plus-${id}`}>
+              <circle cx={down} cy={streamY} r={8} fill="var(--tm-surface)" />
+              <circle cx={down} cy={streamY} r={8} {...line} />
+              <path d={`M${down - 4.5} ${streamY} h9 m-4.5 -4.5 v9`} {...line} strokeWidth={2} />
+            </g>
+          </g>
+        );
+      })}
+      {children}
+      {halves.map((id) => {
+        const { box, up } = BLOCK[id];
+        return (
+          <g key={id}>
+            <g className={`block-${id}`}>
+              <PartBox
+                part={id}
+                {...box}
+                {...(labels?.[id] === undefined ? {} : { label: labels[id] })}
+              />
+            </g>
+            <g className={`block-norm-${id}`}>
+              <rect
+                x={up - norm.width / 2}
+                y={norm.y}
+                width={norm.width}
+                height={norm.height}
+                fill="var(--tm-surface)"
+                stroke="var(--tm-text)"
+                strokeWidth={1.25}
+              />
+              <text
+                x={up}
+                y={norm.y + 12.5}
+                textAnchor="middle"
+                fontFamily={MONO}
+                fontSize={MIN_FONT}
+                fontWeight={600}
+                fill="var(--tm-text)"
+              >
+                norm
+              </text>
+            </g>
+          </g>
+        );
+      })}
+    </g>
+  );
+}
+
+/** Text size, character advance and line distance of <BlockCode>. */
+export const BLOCK_CODE = { font: 14, char: 14 * 0.602, line: 18 } as const;
+
+/**
+ * The same block as two lines of code; (0, 0) is the start of the first baseline, 178 units wide.
+ * Each line is a group `block-code-attention|mlp`. To show it without norms first, hide `code-norm`
+ * and set `code-arg` (the inner `x)`) to `x: -5 * BLOCK_CODE.char`; tween that back to 0 before
+ * `code-norm` appears.
+ */
+export function BlockCode({ x, y, ...rest }: GroupProps & { x?: number; y?: number }) {
+  const { font, char, line } = BLOCK_CODE;
+  const code = {
+    fontFamily: MONO,
+    fontSize: font,
+    fontWeight: 500,
+    fill: 'var(--tm-text)',
+  } as const;
+  const lines: readonly { id: HalfId; fn: string }[] = [
+    { id: 'attention', fn: 'attn(' },
+    { id: 'mlp', fn: 'mlp(' },
+  ];
+  return (
+    <g transform={place(x, y)} {...rest}>
+      {lines.map(({ id, fn }, i) => {
+        const inner = (8 + fn.length) * char;
+        return (
+          <g key={id} transform={`translate(0 ${i * line})`}>
+            <g className={`block-code-${id}`} {...code}>
+              <text>x = x +</text>
+              <text x={8 * char} fontWeight={700}>
+                {fn}
+              </text>
+              <rect
+                x={8 * char}
+                y={2.5}
+                width={(fn.length - 1) * char}
+                height={2}
+                fill={PARTS[id].color}
+              />
+              <text className="code-norm" x={inner}>
+                norm(
+              </text>
+              <text className="code-arg" x={inner + 5 * char}>
+                x)
+              </text>
+              <text className="code-norm" x={inner + 7 * char}>
+                )
+              </text>
+            </g>
+          </g>
+        );
+      })}
+    </g>
+  );
+}
+
+// ---------------------------------------------------------------------------
 // Lines that draw themselves
 // ---------------------------------------------------------------------------
 
