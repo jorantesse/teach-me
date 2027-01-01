@@ -6,9 +6,9 @@ export default defineLesson({
   description:
     'Follow one 12-token prompt through a real 8-billion-parameter model: what the parts are, what the math does, what fits on a 32 GB GPU, and which engineers work on which part.',
   narration: {
-    voice: 'Puck',
+    voice: 'Sulafat',
     style:
-      'Quick, dry and friendly — one engineer showing another something cool; brisk pace, no hype.',
+      'Warm and expressive, with real curiosity and a sense of wonder: one engineer sharing something they love with a friend. Vary the pace, and slow down slightly for the surprising moments. Sincere, never salesy.',
   },
   scenes: [
     {
