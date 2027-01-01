@@ -11,6 +11,11 @@
         "duration": 3.75,
         "hash": "0bcfb777231e73dd"
       },
+      "split-tokens": {
+        "src": "round-trip/split-tokens.wav",
+        "duration": 16.86,
+        "hash": "de402361d282f2b7"
+      },
       "embed-lookup": {
         "src": "round-trip/embed-lookup.wav",
         "duration": 10.55,
@@ -20,6 +25,16 @@
         "src": "round-trip/same-bug.wav",
         "duration": 5.34,
         "hash": "c51835138e7796c6"
+      },
+      "block-stack": {
+        "src": "round-trip/block-stack.wav",
+        "duration": 17.97,
+        "hash": "119bc1681d725567"
+      },
+      "score-vocab": {
+        "src": "round-trip/score-vocab.wav",
+        "duration": 14.17,
+        "hash": "cf374d2beb65a205"
       },
       "append-loop": {
         "src": "round-trip/append-loop.wav",
@@ -33,6 +48,11 @@
       }
     },
     "attention-by-hand": {
+      "ask-it": {
+        "src": "attention-by-hand/ask-it.wav",
+        "duration": 12.78,
+        "hash": "842c617b93669280"
+      },
       "query-key-value": {
         "src": "attention-by-hand/query-key-value.wav",
         "duration": 13.87,
@@ -73,6 +93,11 @@
         "duration": 6.28,
         "hash": "0904c2c1f4f62203"
       },
+      "causal-mask": {
+        "src": "attention-by-hand/causal-mask.wav",
+        "duration": 9.9,
+        "hash": "aaeb143a189ed6a3"
+      },
       "one-liner": {
         "src": "attention-by-hand/one-liner.wav",
         "duration": 4.16,
@@ -80,10 +105,20 @@
       }
     },
     "attention-at-scale": {
+      "many-heads": {
+        "src": "attention-at-scale/many-heads.wav",
+        "duration": 12.35,
+        "hash": "43f8e0268020a2dc"
+      },
       "real-head": {
         "src": "attention-at-scale/real-head.wav",
         "duration": 10.6,
         "hash": "e46572f0bdb023f0"
+      },
+      "first-token": {
+        "src": "attention-at-scale/first-token.wav",
+        "duration": 10.27,
+        "hash": "8de6c5218417a8f8"
       },
       "no-position": {
         "src": "attention-at-scale/no-position.wav",
@@ -110,10 +145,30 @@
         "duration": 9.27,
         "hash": "c465968722ba1825"
       },
+      "cache-size": {
+        "src": "attention-at-scale/cache-size.wav",
+        "duration": 7.98,
+        "hash": "9d539f529baea89b"
+      },
       "shared-heads": {
         "src": "attention-at-scale/shared-heads.wav",
         "duration": 10.74,
         "hash": "b9b7edff731870fc"
+      },
+      "prefill": {
+        "src": "attention-at-scale/prefill.wav",
+        "duration": 10.78,
+        "hash": "6aa43d1879b0244f"
+      },
+      "decode": {
+        "src": "attention-at-scale/decode.wav",
+        "duration": 14.93,
+        "hash": "ac39d385233165d1"
+      },
+      "double-prompt": {
+        "src": "attention-at-scale/double-prompt.wav",
+        "duration": 16.69,
+        "hash": "f4f5b7bb69b8f808"
       }
     },
     "block": {
@@ -127,10 +182,25 @@
         "duration": 5.22,
         "hash": "966db9c0476a7e1d"
       },
+      "mlp-gate": {
+        "src": "block/mlp-gate.wav",
+        "duration": 18.4,
+        "hash": "ceafa5a5b54acc58"
+      },
       "residual": {
         "src": "block/residual.wav",
         "duration": 10.22,
         "hash": "4ca9b843eba37f64"
+      },
+      "normalize": {
+        "src": "block/normalize.wav",
+        "duration": 9.6,
+        "hash": "82d11c737868f8fd"
+      },
+      "stamp-out": {
+        "src": "block/stamp-out.wav",
+        "duration": 10.29,
+        "hash": "6a8e55e2eacf9913"
       },
       "count-layer": {
         "src": "block/count-layer.wav",
@@ -154,6 +224,11 @@
         "duration": 12.29,
         "hash": "943ca1f60dd44c96"
       },
+      "temperature": {
+        "src": "next-token/temperature.wav",
+        "duration": 9.4,
+        "hash": "d01d64784f650d18"
+      },
       "top-p": {
         "src": "next-token/top-p.wav",
         "duration": 5.62,
@@ -163,6 +238,16 @@
         "src": "next-token/loss.wav",
         "duration": 12.41,
         "hash": "fba153d7e73ba09b"
+      },
+      "shift-targets": {
+        "src": "next-token/shift-targets.wav",
+        "duration": 19.13,
+        "hash": "0acdd60b6a34645e"
+      },
+      "nudge": {
+        "src": "next-token/nudge.wav",
+        "duration": 23.08,
+        "hash": "f024f08786b48a62"
       },
       "try-it": {
         "src": "next-token/try-it.wav",
@@ -206,6 +291,11 @@
         "duration": 10.8,
         "hash": "2842b5932921d33e"
       },
+      "linear-catch": {
+        "src": "variants/linear-catch.wav",
+        "duration": 8.23,
+        "hash": "1803ad5b838cd9a9"
+      },
       "sparse-index": {
         "src": "variants/sparse-index.wav",
         "duration": 8.12,
@@ -216,6 +306,11 @@
         "duration": 7.71,
         "hash": "239b487ff103d23d"
       },
+      "read-spec": {
+        "src": "variants/read-spec.wav",
+        "duration": 11.44,
+        "hash": "3c08fda35795487e"
+      },
       "hidden-table": {
         "src": "variants/hidden-table.wav",
         "duration": 6.16,
@@ -223,10 +318,20 @@
       }
     },
     "will-it-fit": {
+      "memory-budget": {
+        "src": "will-it-fit/memory-budget.wav",
+        "duration": 12.82,
+        "hash": "31d0d233cf48d995"
+      },
       "quantize": {
         "src": "will-it-fit/quantize.wav",
         "duration": 13.95,
         "hash": "20fddaa57b454852"
+      },
+      "speed-ceiling": {
+        "src": "will-it-fit/speed-ceiling.wav",
+        "duration": 15.82,
+        "hash": "1cb6133b9b579a35"
       },
       "try-it": {
         "src": "will-it-fit/try-it.wav",
@@ -259,6 +364,16 @@
         "src": "who-does-what/job-ads.wav",
         "duration": 10.19,
         "hash": "65cdc3375b75714a"
+      },
+      "evals": {
+        "src": "who-does-what/evals.wav",
+        "duration": 14.04,
+        "hash": "1d9a09b2a421d61f"
+      },
+      "manual-review": {
+        "src": "who-does-what/manual-review.wav",
+        "duration": 15.06,
+        "hash": "01ed79cb8277dba7"
       },
       "pick-role": {
         "src": "who-does-what/pick-role.wav",
