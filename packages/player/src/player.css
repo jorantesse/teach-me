@@ -272,6 +272,20 @@
   color: var(--tm-muted);
   padding-right: 0.5rem;
 }
+.tm-speed {
+  font: inherit;
+  font-size: 0.875rem;
+  color: inherit;
+  cursor: pointer;
+  height: 2.75rem;
+  padding: 0 0.6rem;
+  border: 1px solid var(--tm-border);
+  border-radius: 999px;
+  background: var(--tm-surface);
+}
+.tm-speed:hover {
+  border-color: var(--tm-accent);
+}
 
 @media (max-width: 40rem) {
   .tm-scene-button:not([data-current]) .tm-scene-label {
@@ -286,7 +300,11 @@
   }
   .tm-seek {
     order: 10;
-    flex-basis: 100%;
+    /* Wide enough to wrap below the buttons, leaving room for the speed menu. */
+    flex-basis: 60%;
+  }
+  .tm-speed {
+    order: 11;
   }
 }
 
