@@ -3,362 +3,362 @@
     "round-trip": {
       "two-files": {
         "src": "round-trip/two-files.wav",
-        "duration": 10.65,
-        "hash": "eeb83a947fd617a0"
+        "duration": 13.07,
+        "hash": "b174152e9aa861a1"
       },
       "pure-function": {
         "src": "round-trip/pure-function.wav",
-        "duration": 2.52,
-        "hash": "70d94c121354efc5"
+        "duration": 3.75,
+        "hash": "0bcfb777231e73dd"
       },
       "split-tokens": {
         "src": "round-trip/split-tokens.wav",
-        "duration": 9.61,
-        "hash": "882f6303f9ac1d29"
+        "duration": 11.58,
+        "hash": "a9ed1fe4aff6eb79"
       },
       "embed-lookup": {
         "src": "round-trip/embed-lookup.wav",
-        "duration": 7.3,
-        "hash": "5f786758ff0cd4f7"
+        "duration": 10.55,
+        "hash": "4a6056bb11f85533"
       },
       "same-bug": {
         "src": "round-trip/same-bug.wav",
-        "duration": 4.47,
-        "hash": "60279b7da33aaacc"
+        "duration": 5.34,
+        "hash": "c51835138e7796c6"
       },
       "block-stack": {
         "src": "round-trip/block-stack.wav",
-        "duration": 6,
-        "hash": "f73394003d150346"
+        "duration": 8.5,
+        "hash": "76c76615d859e1f4"
       },
       "score-vocab": {
         "src": "round-trip/score-vocab.wav",
-        "duration": 7.24,
-        "hash": "72e778a5f321bb51"
+        "duration": 8.98,
+        "hash": "f4f6bfde4056ae06"
       },
       "append-loop": {
         "src": "round-trip/append-loop.wav",
-        "duration": 4.78,
-        "hash": "790ca2baea80a882"
+        "duration": 6.37,
+        "hash": "ebf08ee81e9de4ec"
       },
       "greedy-result": {
         "src": "round-trip/greedy-result.wav",
-        "duration": 3.95,
-        "hash": "d81872b8b69514de"
+        "duration": 5.7,
+        "hash": "0c02a5558dc5c13d"
       }
     },
     "attention-by-hand": {
       "ask-it": {
         "src": "attention-by-hand/ask-it.wav",
-        "duration": 6.86,
-        "hash": "4e7d4189ffe92183"
+        "duration": 9.67,
+        "hash": "49412bdabc3a282e"
       },
       "query-key-value": {
         "src": "attention-by-hand/query-key-value.wav",
-        "duration": 9.94,
-        "hash": "97e85af7d35961fd"
+        "duration": 13.87,
+        "hash": "106de3ff46b07ded"
       },
       "fuzzy-map": {
         "src": "attention-by-hand/fuzzy-map.wav",
-        "duration": 4.02,
-        "hash": "f4a4b6a0ac6066a2"
+        "duration": 6.68,
+        "hash": "0900d107daf871bf"
       },
       "dot-product": {
         "src": "attention-by-hand/dot-product.wav",
-        "duration": 5.47,
-        "hash": "4a859ea840f5b689"
+        "duration": 9.11,
+        "hash": "f30a39affc56a25f"
       },
       "other-scores": {
         "src": "attention-by-hand/other-scores.wav",
-        "duration": 5.27,
-        "hash": "69c83f4e6ec13c0d"
+        "duration": 6.98,
+        "hash": "39bd66ee59ab0b3f"
       },
       "scale-scores": {
         "src": "attention-by-hand/scale-scores.wav",
-        "duration": 5.95,
-        "hash": "9aa1586973d68820"
+        "duration": 7.72,
+        "hash": "bf1c1c57d14dc3de"
       },
       "softmax": {
         "src": "attention-by-hand/softmax.wav",
-        "duration": 7.65,
-        "hash": "967bf34ffd7149fc"
+        "duration": 10.26,
+        "hash": "92fa20fb4511568d"
       },
       "blend-values": {
         "src": "attention-by-hand/blend-values.wav",
-        "duration": 4.92,
-        "hash": "cd15424c580b4584"
+        "duration": 6.29,
+        "hash": "cbff49446b391d69"
       },
       "full-grid": {
         "src": "attention-by-hand/full-grid.wav",
-        "duration": 4.31,
-        "hash": "78f8042d175b853a"
+        "duration": 6.28,
+        "hash": "0904c2c1f4f62203"
       },
       "causal-mask": {
         "src": "attention-by-hand/causal-mask.wav",
-        "duration": 5.97,
-        "hash": "2eb0bed4f1a57c7b"
+        "duration": 9.11,
+        "hash": "e776caa613a469d6"
       },
       "one-liner": {
         "src": "attention-by-hand/one-liner.wav",
-        "duration": 2.02,
-        "hash": "d976815ea4e24385"
+        "duration": 4.16,
+        "hash": "0fd61c23712fb6f9"
       }
     },
     "attention-at-scale": {
       "many-heads": {
         "src": "attention-at-scale/many-heads.wav",
-        "duration": 7.46,
-        "hash": "27e4a87461ae2b68"
+        "duration": 10.02,
+        "hash": "f6987cc5d3373425"
       },
       "real-head": {
         "src": "attention-at-scale/real-head.wav",
-        "duration": 8.45,
-        "hash": "dd6f6e3fff801d15"
+        "duration": 10.6,
+        "hash": "e46572f0bdb023f0"
       },
       "first-token": {
         "src": "attention-at-scale/first-token.wav",
-        "duration": 4.57,
-        "hash": "404ed69229b24b24"
+        "duration": 6.92,
+        "hash": "9d43d8100a0dccaf"
       },
       "no-position": {
         "src": "attention-at-scale/no-position.wav",
-        "duration": 2.07,
-        "hash": "5d24dce5d09ed971"
+        "duration": 5.61,
+        "hash": "124d2d0ac58615c7"
       },
       "rotate-vectors": {
         "src": "attention-at-scale/rotate-vectors.wav",
-        "duration": 6.75,
-        "hash": "9b54684949be5e2b"
+        "duration": 9.16,
+        "hash": "eb43e3c819f379cd"
       },
       "shift-both": {
         "src": "attention-at-scale/shift-both.wav",
-        "duration": 4.87,
-        "hash": "41b8b597c1e5d85a"
+        "duration": 7.37,
+        "hash": "98150e77f808a363"
       },
       "recompute": {
         "src": "attention-at-scale/recompute.wav",
-        "duration": 5.39,
-        "hash": "aab8a6f3bbd78bfa"
+        "duration": 7.55,
+        "hash": "2fac631d7c703e09"
       },
       "kv-cache": {
         "src": "attention-at-scale/kv-cache.wav",
-        "duration": 6.79,
-        "hash": "7ef4d87f9f017ffc"
+        "duration": 9.27,
+        "hash": "c465968722ba1825"
       },
       "cache-size": {
         "src": "attention-at-scale/cache-size.wav",
-        "duration": 3.21,
-        "hash": "edbefafc0ea4301f"
+        "duration": 4.63,
+        "hash": "6f21b7d7fd62e6f4"
       },
       "shared-heads": {
         "src": "attention-at-scale/shared-heads.wav",
-        "duration": 9.48,
-        "hash": "4ccdb81a6cf37826"
+        "duration": 10.74,
+        "hash": "b9b7edff731870fc"
       }
     },
     "block": {
       "two-halves": {
         "src": "block/two-halves.wav",
-        "duration": 10.43,
-        "hash": "d1cacefc86ac5acc"
+        "duration": 13.51,
+        "hash": "c02f72ef8feaa839"
       },
       "mlp-widen": {
         "src": "block/mlp-widen.wav",
-        "duration": 4.26,
-        "hash": "c10a685efcac6b63"
+        "duration": 5.22,
+        "hash": "966db9c0476a7e1d"
       },
       "mlp-gate": {
         "src": "block/mlp-gate.wav",
-        "duration": 4.96,
-        "hash": "9bf6152d09eb3064"
+        "duration": 6.71,
+        "hash": "d9204692e4ca4f2c"
       },
       "residual": {
         "src": "block/residual.wav",
-        "duration": 8.14,
-        "hash": "73fa44537816b5ff"
+        "duration": 10.22,
+        "hash": "4ca9b843eba37f64"
       },
       "normalize": {
         "src": "block/normalize.wav",
-        "duration": 3.86,
-        "hash": "0e2e46c8401ca0a7"
+        "duration": 6.04,
+        "hash": "90938e31760c066e"
       },
       "stamp-out": {
         "src": "block/stamp-out.wav",
-        "duration": 4.39,
-        "hash": "2357cad1923783bb"
+        "duration": 6.84,
+        "hash": "5970999fb9ce2e29"
       },
       "count-layer": {
         "src": "block/count-layer.wav",
-        "duration": 7.77,
-        "hash": "1e9c237ae696e74c"
+        "duration": 9,
+        "hash": "ea042f020cb1e9a0"
       },
       "count-total": {
         "src": "block/count-total.wav",
-        "duration": 10.03,
-        "hash": "79b5f251b58402c7"
+        "duration": 12.32,
+        "hash": "6344df3fa9f83d49"
       },
       "mlp-share": {
         "src": "block/mlp-share.wav",
-        "duration": 5.54,
-        "hash": "a34894fae8a8eab7"
+        "duration": 7.74,
+        "hash": "8b29fd80d63d531e"
       }
     },
     "next-token": {
       "real-scores": {
         "src": "next-token/real-scores.wav",
-        "duration": 9.3,
-        "hash": "9a79132d7e57d215"
+        "duration": 12.29,
+        "hash": "943ca1f60dd44c96"
       },
       "temperature": {
         "src": "next-token/temperature.wav",
-        "duration": 6.55,
-        "hash": "5004a5653962b744"
+        "duration": 9.68,
+        "hash": "d2f7a4516b573b7f"
       },
       "top-p": {
         "src": "next-token/top-p.wav",
-        "duration": 3.98,
-        "hash": "1aeaf5fe5876ec10"
+        "duration": 5.62,
+        "hash": "bc414c12441c532b"
       },
       "loss": {
         "src": "next-token/loss.wav",
-        "duration": 10.15,
-        "hash": "f5e2cecd609fac8d"
+        "duration": 12.41,
+        "hash": "fba153d7e73ba09b"
       },
       "nudge": {
         "src": "next-token/nudge.wav",
-        "duration": 8.64,
-        "hash": "bb30fa5d6fd782be"
+        "duration": 11.76,
+        "hash": "6c6c86d27af68e41"
       },
       "try-it": {
         "src": "next-token/try-it.wav",
-        "duration": 5.66,
-        "hash": "6f231cef95868072"
+        "duration": 7.21,
+        "hash": "9cc5edda4d143156"
       }
     },
     "variants": {
       "skeleton": {
         "src": "variants/skeleton.wav",
-        "duration": 5.73,
-        "hash": "977aa7997c1a7ca3"
+        "duration": 6.75,
+        "hash": "f8615fc0abb17aa6"
       },
       "expert-grid": {
         "src": "variants/expert-grid.wav",
-        "duration": 6.02,
-        "hash": "19360308bce3aa79"
+        "duration": 8.61,
+        "hash": "b2ffc68dfc4aff46"
       },
       "expert-routing": {
         "src": "variants/expert-routing.wav",
-        "duration": 3.66,
-        "hash": "2008fc7667ddef38"
+        "duration": 5.07,
+        "hash": "209758d790e90294"
       },
       "expert-cost": {
         "src": "variants/expert-cost.wav",
-        "duration": 8.02,
-        "hash": "6bd3358f7544feb7"
+        "duration": 8.32,
+        "hash": "786d8d4858d56bdd"
       },
       "expert-myth": {
         "src": "variants/expert-myth.wav",
-        "duration": 5.96,
-        "hash": "38dde46020cf66a3"
+        "duration": 7.97,
+        "hash": "86ff569dd29293e1"
       },
       "sliding-window": {
         "src": "variants/sliding-window.wav",
-        "duration": 4.99,
-        "hash": "9dde00bb9fce0323"
+        "duration": 7.56,
+        "hash": "936c8b2837cc7167"
       },
       "linear-state": {
         "src": "variants/linear-state.wav",
-        "duration": 7.95,
-        "hash": "a664370ea7bd0b03"
+        "duration": 10.8,
+        "hash": "2842b5932921d33e"
       },
       "linear-catch": {
         "src": "variants/linear-catch.wav",
-        "duration": 5.81,
-        "hash": "40b2c33f409163bb"
+        "duration": 7.23,
+        "hash": "d45caf785fc981d5"
       },
       "sparse-index": {
         "src": "variants/sparse-index.wav",
-        "duration": 4.95,
-        "hash": "12b3fa0178701683"
+        "duration": 8.12,
+        "hash": "76fc646b442d93dc"
       },
       "qwen-four": {
         "src": "variants/qwen-four.wav",
-        "duration": 5.61,
-        "hash": "7d499f437548207e"
+        "duration": 7.71,
+        "hash": "239b487ff103d23d"
       },
       "read-spec": {
         "src": "variants/read-spec.wav",
-        "duration": 6.84,
-        "hash": "f52b3474bf4bf82f"
+        "duration": 9.22,
+        "hash": "b2f8f5092252b5b5"
       },
       "hidden-table": {
         "src": "variants/hidden-table.wav",
-        "duration": 4.1,
-        "hash": "ec391e4b6042c343"
+        "duration": 6.16,
+        "hash": "0addd80d77e2c6db"
       }
     },
     "will-it-fit": {
       "memory-budget": {
         "src": "will-it-fit/memory-budget.wav",
-        "duration": 5.96,
-        "hash": "5d868ecbb0a182e0"
+        "duration": 9.29,
+        "hash": "1e35aabbba8ce50a"
       },
       "quantize": {
         "src": "will-it-fit/quantize.wav",
-        "duration": 9.71,
-        "hash": "eabe3e29088e5dbf"
+        "duration": 13.95,
+        "hash": "20fddaa57b454852"
       },
       "speed-ceiling": {
         "src": "will-it-fit/speed-ceiling.wav",
-        "duration": 11.02,
-        "hash": "736b8661b8765998"
+        "duration": 12.77,
+        "hash": "1b4304c0b628cd60"
       },
       "try-it": {
         "src": "will-it-fit/try-it.wav",
-        "duration": 7.27,
-        "hash": "bde7d2e45fc21106"
+        "duration": 9.76,
+        "hash": "ba4b778ec740a0df"
       }
     },
     "who-does-what": {
       "model-life": {
         "src": "who-does-what/model-life.wav",
-        "duration": 7.48,
-        "hash": "24aedeb29a873df8"
+        "duration": 10.12,
+        "hash": "3ffe7e89a896959d"
       },
       "research": {
         "src": "who-does-what/research.wav",
-        "duration": 7.12,
-        "hash": "adf199623d0bb16f"
+        "duration": 9.83,
+        "hash": "74a6311740aa1f01"
       },
       "systems": {
         "src": "who-does-what/systems.wav",
-        "duration": 9.23,
-        "hash": "45a4c502e1a239cd"
+        "duration": 12.17,
+        "hash": "48602a8f62cf5190"
       },
       "applied": {
         "src": "who-does-what/applied.wav",
-        "duration": 7.3,
-        "hash": "8111ce12d5cf0380"
+        "duration": 9.9,
+        "hash": "2508317277bfd2c2"
       },
       "job-ads": {
         "src": "who-does-what/job-ads.wav",
-        "duration": 7.75,
-        "hash": "9d9b06a32d42989a"
+        "duration": 10.19,
+        "hash": "65cdc3375b75714a"
       },
       "evals": {
         "src": "who-does-what/evals.wav",
-        "duration": 5.73,
-        "hash": "b3c6b7620947db0b"
+        "duration": 6.88,
+        "hash": "2d7180a540a6133b"
       },
       "manual-review": {
         "src": "who-does-what/manual-review.wav",
-        "duration": 8.55,
-        "hash": "018cdeb5c4a97bf8"
+        "duration": 10.92,
+        "hash": "a693318be7180267"
       },
       "pick-role": {
         "src": "who-does-what/pick-role.wav",
-        "duration": 4.25,
-        "hash": "c0cd720c4e9e30f1"
+        "duration": 4.91,
+        "hash": "fc38b5baba358455"
       }
     }
   }
