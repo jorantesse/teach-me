@@ -277,6 +277,18 @@
   font-size: 0.875rem;
   line-height: 1.35;
 }
+.wf-aside {
+  margin-top: 0.375rem;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+.wf-aside summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.wf-aside p {
+  margin: 0.25rem 0 0;
+}
 .wf-toy p {
   display: flex;
   align-items: center;

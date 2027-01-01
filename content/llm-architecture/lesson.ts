@@ -27,7 +27,7 @@ export default defineLesson({
         },
         {
           id: 'split-tokens',
-          text: 'Here\'s a prompt: "The bug is not in my code, it is in the". It splits into twelve tokens, each an integer from a vocabulary of about a hundred and fifty thousand.',
+          text: 'Here\'s a prompt: "The bug is not in my code, it is in the". It splits into twelve tokens, each an integer from a vocabulary of about a hundred and fifty thousand. Tokens are common chunks of text, learned from data, so a rare word can break into several.',
         },
         {
           id: 'embed-lookup',
@@ -39,11 +39,11 @@ export default defineLesson({
         },
         {
           id: 'block-stack',
-          text: 'Context comes from thirty-six blocks: same structure, different weights. Twelve vectors in, twelve out, same shape.',
+          text: 'Context comes from thirty-six blocks: same structure, different weights. Twelve vectors in, twelve out, same shape. That array is called the residual stream. Watch the row for "it": each block can add clues from earlier tokens.',
         },
         {
           id: 'score-vocab',
-          text: 'One final matrix turns the last vector into a score for every token in the vocabulary. The highest is "code".',
+          text: 'After a final normalization, a matrix turns the last vector into a score for every token in the vocabulary. The highest is "code". The model has read your "not in my code", and has doubts.',
         },
         {
           id: 'append-loop',
@@ -56,7 +56,7 @@ export default defineLesson({
       ],
       checkpoint: {
         prompt:
-          'The function keeps nothing between calls. So when a chatbot remembers what you said ten minutes ago, where is that memory?',
+          'Every call to the function starts from scratch. So when a chatbot remembers what you said ten minutes ago, where is that memory?',
       },
     },
     {
@@ -67,7 +67,7 @@ export default defineLesson({
       narration: [
         {
           id: 'ask-it',
-          text: 'Take the token "it". Its own vector can\'t say what "it" refers to. Attention lets it pull in information from earlier tokens.',
+          text: 'Take the token "it". Its own vector can\'t say what "it" refers to. Attention lets it pull in information from earlier tokens, and from itself. We\'ll use just three of them.',
         },
         {
           id: 'query-key-value',
@@ -103,7 +103,7 @@ export default defineLesson({
         },
         {
           id: 'causal-mask',
-          text: "The upper right is the future, so it's masked: scores of minus infinity, weights of zero. No spoilers.",
+          text: "The upper right is the future, so it's masked before the softmax: scores of minus infinity become weights of zero. No spoilers.",
         },
         {
           id: 'one-liner',
@@ -123,7 +123,7 @@ export default defineLesson({
       narration: [
         {
           id: 'many-heads',
-          text: 'One head asks one question. Qwen 3 runs thirty-two per layer, each with its own matrices. One more matrix mixes their outputs.',
+          text: "One head asks one question. Qwen 3 runs thirty-two per layer, each with its own query matrix. We'll come back to the keys and values. One more matrix mixes their outputs.",
         },
         {
           id: 'real-head',
@@ -131,7 +131,7 @@ export default defineLesson({
         },
         {
           id: 'first-token',
-          text: "Most other rows pile onto the first token. That's a common way for a head to say: nothing for me here.",
+          text: "Most other rows pile onto the first token. That's called an attention sink. Careful, though: these weights show what gets mixed in, not what decides the prediction.",
         },
         {
           id: 'no-position',
@@ -155,16 +155,28 @@ export default defineLesson({
         },
         {
           id: 'cache-size',
-          text: 'With thirty-two heads, it grows by over half a megabyte per token.',
+          text: 'Give all thirty-two heads their own keys and values, and the cache grows by over half a megabyte per token.',
         },
         {
           id: 'shared-heads',
           text: "So every four query heads share one key and value head. That's a quarter of the cache, and still about six gigabytes at Qwen 3's full context.",
         },
+        {
+          id: 'prefill',
+          text: "Back to our twelve tokens. The first pass is called prefill. It runs all twelve rows together and gives us the first prediction. That's your wait for the first token.",
+        },
+        {
+          id: 'decode',
+          text: 'Then comes decode: feed in just the new token, "code". Its query looks at thirteen positions, twelve of them cached. Every step adds one more, so a long session can slow down.',
+        },
+        {
+          id: 'double-prompt',
+          text: "Now double the prompt. Cache storage doubles, and so does the MLP work. But attention during prefill takes roughly four times the work: twice the rows, each looking back about twice as far. Pasting in the whole repo isn't free.",
+        },
       ],
       checkpoint: {
         prompt:
-          "An agent session has grown to 100,000 tokens. Which part of the GPU's work now grows with every new token, even though the weights haven't changed?",
+          "An agent session has grown to 32,000 tokens. Which part of the GPU's work now grows with every new token, even though the weights haven't changed?",
       },
     },
     {
@@ -183,7 +195,7 @@ export default defineLesson({
         },
         {
           id: 'mlp-gate',
-          text: 'The gate is the nonlinear part. Without one, stacked matrices collapse into a single matrix.',
+          text: 'Two matrices widen the vector side by side. The gate is one of those results, passed through a nonlinear function, then multiplied with the other, number by number. A third matrix shrinks it back. Without the nonlinear part, stacked matrices collapse into a single matrix.',
         },
         {
           id: 'residual',
@@ -191,11 +203,11 @@ export default defineLesson({
         },
         {
           id: 'normalize',
-          text: "Before each half, the vector is rescaled to a standard size, so numbers don't drift.",
+          text: 'Before each half, the vector is rescaled to a standard size, using its root mean square. Only the copy going in, though. The stream itself can still grow.',
         },
         {
           id: 'stamp-out',
-          text: "That's the whole block, in two lines of code. Repeat thirty-six times, different weights.",
+          text: "That's the whole block, in two lines of code. Repeat thirty-six times, different weights. A final normalization prepares the last row for the output matrix.",
         },
         {
           id: 'count-layer',
@@ -227,7 +239,7 @@ export default defineLesson({
         },
         {
           id: 'temperature',
-          text: 'Temperature divides the scores before the softmax. Low, and the leader takes everything. High, and the tail gets a vote.',
+          text: 'Temperature divides the scores before the softmax. Low, and the favorites take nearly everything. High, and the tail gets a vote.',
         },
         {
           id: 'top-p',
@@ -238,8 +250,12 @@ export default defineLesson({
           text: 'Train mode runs the same function, but now we know which word came next. The loss is minus the log of the probability it got. Confident and right: near zero. Surprised: large.',
         },
         {
+          id: 'shift-targets',
+          text: 'Slide the prompt by one, and every position has a target. Given "The", predict "bug". Given "The bug", predict "is". The causal mask hides each answer, so training scores all positions in parallel. Generating can\'t: it has to wait for each new word.',
+        },
+        {
           id: 'nudge',
-          text: 'Arrows show which scores get pushed up or down. Pretraining nudges all eight billion numbers accordingly, over trillions of tokens. Learning to chat comes after.',
+          text: "Arrows show which way each score should move. But training can't edit scores, only weights. Backpropagation works out how each of the eight billion contributed, and an optimizer nudges them, over trillions of tokens. Training on conversations and feedback then turns a text predictor into an assistant.",
         },
         {
           id: 'try-it',
@@ -248,7 +264,7 @@ export default defineLesson({
       ],
       checkpoint: {
         prompt:
-          'At which temperature does "everything else" outweigh the ten named words? And why would you want a coding agent well below it?',
+          'With top-p off, at which temperature does "everything else" outweigh the ten named words? Does a sharper distribution guarantee correct code?',
       },
     },
     {
@@ -287,7 +303,7 @@ export default defineLesson({
         },
         {
           id: 'linear-catch',
-          text: "The catch: it's a lossy summary. So every fourth layer keeps real attention, for exact lookups.",
+          text: "The catch: it's a lossy summary. So every fourth layer keeps full attention, with direct access to every past token.",
         },
         {
           id: 'sparse-index',
@@ -299,7 +315,7 @@ export default defineLesson({
         },
         {
           id: 'read-spec',
-          text: 'Now its name is readable. 35B: thirty-five billion stored. A3B: three billion active.',
+          text: 'Now its name is readable. 35B: thirty-five billion core parameters. A3B: about three billion active per token.',
         },
         {
           id: 'hidden-table',
@@ -319,7 +335,7 @@ export default defineLesson({
       intro: [
         {
           id: 'memory-budget',
-          text: 'A consumer card like the RTX 5090 has thirty-two gigabytes. Two things fill it: the weights, and the K V cache.',
+          text: 'A consumer card like the RTX 5090 has thirty-two gigabytes. Set a little aside for the runtime. Two things fill the rest: the weights, and the K V cache.',
         },
         {
           id: 'quantize',
@@ -327,7 +343,7 @@ export default defineLesson({
         },
         {
           id: 'speed-ceiling',
-          text: "Speed has a ceiling too. Each new token reads every active weight from memory once. So divide the card's bandwidth by the active bytes. The limit here is moving numbers, not multiplying them.",
+          text: "Each new token has to read the active weights from memory. So divide the card's bandwidth by those bytes for a rough speed limit. Then add the cache, which gets read at every step too. That's why a long context slows you down even when it fits.",
         },
         {
           id: 'try-it',
@@ -341,7 +357,7 @@ export default defineLesson({
     },
     {
       id: 'who-does-what',
-      title: 'Who works on which part',
+      title: 'Who works on which part (optional)',
       kind: 'interactive',
       component: 'WhoDoesWhatExplorer',
       intro: [
@@ -367,11 +383,11 @@ export default defineLesson({
         },
         {
           id: 'evals',
-          text: "What's new for a software engineer is evals: tests for a function that gives a different answer each time.",
+          text: 'Evals are tests for a function that can answer differently every time. So run many realistic cases, more than once, and score them. And since several answers can be right, even the grading takes judgment.',
         },
         {
           id: 'manual-review',
-          text: 'In a survey of about a thousand engineers building with AI, sixty-one percent evaluate by reading the output themselves. "Looks good to me" is still state of the art.',
+          text: 'In a survey of about a thousand engineers building with AI, sixty-one percent said they review output by hand. Apparently, even at the frontier of artificial intelligence, somebody still has to read the pull request.',
         },
         {
           id: 'pick-role',

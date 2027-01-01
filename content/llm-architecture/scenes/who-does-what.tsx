@@ -353,7 +353,7 @@ const Evals = memo(function Evals({ target }: { target: Target | null }) {
             <strong>
               {RUNS - 1} of {RUNS} right.
             </strong>{' '}
-            You decide if that’s enough.
+            Check more cases against a rubric for accuracy and usefulness.
           </p>
         </div>
       </div>

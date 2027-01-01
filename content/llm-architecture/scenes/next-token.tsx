@@ -57,6 +57,7 @@ type Target =
   | 'loss'
   | 'scores'
   | 'bars'
+  | 'targets'
   | 'arrows'
   | 'code'
   | 'problem'
@@ -68,6 +69,7 @@ const ONLY_IN: Partial<Record<Target, Mode>> = {
   'top-p': 'generate',
   sample: 'generate',
   loss: 'train',
+  targets: 'train',
   arrows: 'train',
 };
 
@@ -102,6 +104,7 @@ function demo({ at, dur }: Cues, { reducedMotion }: { reducedMotion: boolean }) 
     { at: at('loss', 'The loss'), lit: 'loss' },
     { at: at('loss', 'Surprised'), set: { word: 'kitchen' } },
 
+    { at: at('shift-targets'), lit: 'targets' },
     { at: at('nudge'), set: { word: 'problem' }, lit: 'arrows' },
 
     {
@@ -470,14 +473,35 @@ export function NextTokenExplorer() {
                     value={word}
                     onChange={(next) => update({ word: next })}
                   />
+                  <table className="nt-targets" {...lit(target === 'targets')}>
+                    <caption>Parallel training · one position per column</caption>
+                    <tbody>
+                      <tr>
+                        <th scope="row">Input</th>
+                        <td>The</td>
+                        <td>bug</td>
+                        <td>is</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">Target</th>
+                        <td>bug</td>
+                        <td>is</td>
+                        <td>not</td>
+                      </tr>
+                    </tbody>
+                  </table>
                   <ul className="nt-legend" {...lit(target === 'arrows')}>
                     <li>
-                      <Push size={0.6} up /> score pushed up by 1 − p
+                      <Push size={0.6} up /> target direction · 1 − p
                     </li>
                     <li>
-                      <Push size={0.6} up={false} /> score pushed down by p
+                      <Push size={0.6} up={false} /> other logits · −p
                     </li>
                   </ul>
+                  <p className="la-note">
+                    Logit gradient = p − target (1 or 0). Arrows show descent. The optimizer updates
+                    weights, so scores change together.
+                  </p>
                 </div>
               ),
             }}

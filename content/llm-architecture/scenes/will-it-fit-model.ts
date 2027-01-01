@@ -107,20 +107,23 @@ export interface Estimate extends Load {
   cachePerToken: number;
   /** GiB of weights read for each new token. */
   read: number;
-  /** Upper bound for one user, in tokens/s. */
+  /** Peak bandwidth divided by estimated weight traffic. */
   speed: number;
+  withCache: number;
 }
 
 export function estimate(model: Model, precision: Precision, context: Context): Estimate {
   const fileGB = model.fileGB[precision];
   const weights = gib(fileGB);
   const read = weights * ((model.active ?? model.params) / model.params);
+  const cache = (model.cacheBytes * context * K) / GIB;
   return {
-    ...load(weights, (model.cacheBytes * context * K) / GIB),
+    ...load(weights, cache),
     bits: (fileGB * 8) / model.params,
     cachePerToken: model.cacheBytes / K,
     read,
     speed: BANDWIDTH / read,
+    withCache: BANDWIDTH / (read + cache),
   };
 }
 
