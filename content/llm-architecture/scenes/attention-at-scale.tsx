@@ -532,8 +532,9 @@ export function AttentionAtScaleAnimation() {
     // prefill, decode — the same row of positions, processed all at once and then one by one.
     s = 'prefill';
     fade('.head-demo', 0, s, at(s));
-    show('.prefill', s, at(s, 'prefill'));
-    show('.prompt-cell', s, at(s, 'prefill', 0.3), 0.25, 0.15);
+    show('.prefill', s, at(s), 0.1);
+    show('.prompt-cell', s, at(s, undefined, 0.3), 0.25, 0.1);
+    show('.prefill-text', s, at(s, 'prefill'));
     s = 'decode';
     show('.decode', s, at(s));
     show('.decode-cell', s, at(s, 'the new token'), 0.3);
@@ -1147,10 +1148,10 @@ export function AttentionAtScaleAnimation() {
       <g aria-hidden="true">
         {['Prefill', 'Decode'].map((phase, i) => (
           <g key={phase} className={phase.toLowerCase()} transform={`translate(12 ${i * 72 + 40})`}>
-            <text {...strong}>
+            <text className={i ? undefined : 'prefill-text'} {...strong}>
               {phase} · {i ? 'time between tokens' : 'time to first token'}
             </text>
-            <text x={296} textAnchor="end" {...code}>
+            <text className={i ? undefined : 'prefill-text'} x={296} textAnchor="end" {...code}>
               [{i ? 1 : 12}, 4096]
             </text>
             {Array.from({ length: 12 + i }, (_, j) => (
@@ -1166,7 +1167,7 @@ export function AttentionAtScaleAnimation() {
                 fillOpacity={i && j < 12 ? 0.45 : 1}
               />
             ))}
-            <text y={35} {...muted}>
+            <text className={i ? undefined : 'prefill-text'} y={35} {...muted}>
               {i ? '12 cached + “ code” → 13 positions' : '12 prompt positions → first prediction'}
             </text>
           </g>
