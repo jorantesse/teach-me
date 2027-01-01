@@ -9,7 +9,7 @@ Format: `packages/lesson/src/types.ts`. Example: `content/example/lesson.ts`.
 
 1. Read `content/<slug>/outline.md`.
 2. Write `content/<slug>/lesson.ts` as `export default defineLesson({...})` (import from `@teach-me/lesson`):
-   - `slug` = folder name; `title`, `description`; optional `narration: { voice, style }` (default voice `Kore`).
+   - `slug` = folder name; `title`, `description`; optional `narration: { voice, style }`. Take the voice from the outline; omit `voice` when it's the default `Aoede`.
    - Narrated scene: `{ id, title, kind: 'narrated', animation: '<ExportName>', narration: [...], checkpoint: { prompt? } }`.
    - Interactive scene: `{ id, title, kind: 'interactive', component: '<ExportName>', intro?: [...], checkpoint }`.
    - Ids (lesson, scene, segment) kebab-case; segment ids unique within a scene. Component names PascalCase, matching exports in `components.tsx`.

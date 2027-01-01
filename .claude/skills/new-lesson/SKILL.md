@@ -5,7 +5,7 @@ description: Start a new lesson — gather topic, audience and learning goals, t
 
 # New lesson → outline
 
-1. Ask (one message, skip what the user already gave): topic, audience + prior knowledge, 2–5 learning goals ("learner can …"), target length (default ~5–10 min), voice/tone preference.
+1. Ask (one message, skip what the user already gave): topic, audience + prior knowledge, 2–5 learning goals ("learner can …"), target length (default ~5–10 min), tone preference. Don't ask about the voice: use `Aoede`, or `Sulafat` if the topic calls for a more emotional voice or the user explicitly asks for a different one.
 2. Pick a slug: kebab-case (`^[a-z0-9]+(-[a-z0-9]+)*$`), short. Must not already exist in `content/`.
 3. Create `content/<slug>/outline.md` from [outline-template.md](outline-template.md). Plan:
    - 4–8 scenes, each serving ≥1 goal; one idea per scene.
