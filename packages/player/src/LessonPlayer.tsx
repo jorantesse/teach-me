@@ -19,6 +19,7 @@ import {
   type NarrationState,
   type SceneContextValue,
 } from './sceneContext.js';
+import { loadSpeed, parseSpeed, saveSpeed, SPEEDS } from './speed.js';
 import { initialPlayerState, playerReducer } from './state.js';
 import {
   sceneTimings,
@@ -94,6 +95,8 @@ export function LessonPlayer({ lesson, components, manifest }: LessonPlayerProps
       : 'light',
   );
 
+  const [speed, setSpeed] = useState(loadSpeed);
+
   const scene = at(lesson.scenes, state.sceneIndex);
   const segments = at(timings, state.sceneIndex);
   const duration = state.durations[state.sceneIndex] ?? 0;
@@ -104,6 +107,7 @@ export function LessonPlayer({ lesson, components, manifest }: LessonPlayerProps
     playing,
     epoch: state.epoch,
     time: state.time,
+    speed,
     timings: segments,
     onTick: (time) => dispatch({ type: 'tick', time }),
   });
@@ -354,6 +358,22 @@ export function LessonPlayer({ lesson, components, manifest }: LessonPlayerProps
         <span className="tm-time" aria-hidden="true">
           {formatTime(state.time)} / {formatTime(duration)}
         </span>
+        <select
+          className="tm-speed"
+          value={speed}
+          onChange={(e) => {
+            const next = parseSpeed(e.target.value);
+            setSpeed(next);
+            saveSpeed(next);
+          }}
+          aria-label="Playback speed"
+        >
+          {SPEEDS.map((s) => (
+            <option key={s} value={s}>
+              {s}×
+            </option>
+          ))}
+        </select>
       </div>
     </div>
   );

@@ -6,6 +6,8 @@ interface ClockOptions {
   /** Changes on every discontinuity (seek, replay, scene change). */
   epoch: number;
   time: number;
+  /** Playback rate (1 = normal); may change mid-playback. */
+  speed: number;
   timings: readonly SegmentTiming[];
   onTick: (time: number) => void;
 }
@@ -14,9 +16,10 @@ interface ClockOptions {
  * Advances narration time while playing. Segments with audio are clocked by
  * their <audio> element; segments without (or whose audio fails) by rAF.
  */
-export function useNarrationClock({ playing, epoch, time, timings, onTick }: ClockOptions) {
+export function useNarrationClock({ playing, epoch, time, speed, timings, onTick }: ClockOptions) {
   const audioCache = useRef(new Map<string, HTMLAudioElement>());
   const startTime = useEffectEvent(() => time);
+  const currentSpeed = useEffectEvent(() => speed);
   const tick = useEffectEvent(onTick);
 
   useEffect(() => {
@@ -40,7 +43,8 @@ export function useNarrationClock({ playing, epoch, time, timings, onTick }: Clo
     };
 
     const frame = (now: number) => {
-      const dt = (now - last) / 1000;
+      const rate = currentSpeed();
+      const dt = ((now - last) / 1000) * rate;
       last = now;
       const i = segmentIndexAt(timings, t);
       const seg = timings[i];
@@ -58,6 +62,8 @@ export function useNarrationClock({ playing, epoch, time, timings, onTick }: Clo
           const next = timings[i + 1]?.src;
           if (next) getAudio(next);
         }
+        // Browsers preserve pitch by default. Cached elements may still have an older rate.
+        if (audio && audio.playbackRate !== rate) audio.playbackRate = rate;
         const end = seg.start + seg.duration;
         if (audioFailed || !audio) t += dt;
         else if (audio.ended) t = end;
