@@ -4,7 +4,7 @@
 - **Description:** <one sentence; becomes `lesson.description`>
 - **Audience:** <who, what they already know>
 - **Length:** ~<n> min
-- **Narration:** voice `<Kore>`, style "<e.g. warm, unhurried, conversational>"
+- **Narration:** voice `<Aoede | Sulafat>`, style "<e.g. warm, unhurried, conversational>"
 
 ## Learning goals
 

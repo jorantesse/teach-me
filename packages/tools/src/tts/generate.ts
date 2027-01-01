@@ -5,7 +5,7 @@ import type { Lesson, NarrationManifest, NarrationSegment } from '@teach-me/less
 import type { TtsClient, TtsRequest } from './client.js';
 import { wavDuration } from './wav.js';
 
-export const DEFAULT_VOICE = 'Kore';
+export const DEFAULT_VOICE = 'Aoede';
 export const MANIFEST_FILE = 'manifest.json';
 const AUDIO_EXT = '.wav';
 

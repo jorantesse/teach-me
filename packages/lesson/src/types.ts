@@ -20,7 +20,7 @@ export interface LessonMeta {
 }
 
 export interface NarrationSettings {
-  /** Gemini prebuilt voice name, e.g. `Kore`, `Puck`, `Charon`. */
+  /** Gemini prebuilt voice name, e.g. `Aoede` (default), `Sulafat`. */
   voice?: string;
   /** Natural-language delivery instructions, e.g. `Read in a warm, unhurried tone`. */
   style?: string;
