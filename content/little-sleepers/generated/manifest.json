@@ -1,0 +1,241 @@
+{
+  "scenes": {
+    "two-systems": {
+      "meet-bears": {
+        "src": "two-systems/meet-bears.wav",
+        "duration": 18.52,
+        "hash": "6930ff003c9cd73c"
+      },
+      "long-meeting": {
+        "src": "two-systems/long-meeting.wav",
+        "duration": 11.82,
+        "hash": "fac247ad7d7cf1d7"
+      },
+      "fill-jar": {
+        "src": "two-systems/fill-jar.wav",
+        "duration": 11.57,
+        "hash": "84729e28ef3ba920"
+      },
+      "small-jar": {
+        "src": "two-systems/small-jar.wav",
+        "duration": 10.82,
+        "hash": "f7902632cd63c2ff"
+      },
+      "body-clock": {
+        "src": "two-systems/body-clock.wav",
+        "duration": 12.06,
+        "hash": "00eb1b8f17893cdd"
+      },
+      "line-up": {
+        "src": "two-systems/line-up.wav",
+        "duration": 6.62,
+        "hash": "9bada4ff009dc7ad"
+      },
+      "too-early": {
+        "src": "two-systems/too-early.wav",
+        "duration": 12.78,
+        "hash": "551a89e8a0e37e61"
+      },
+      "too-late": {
+        "src": "two-systems/too-late.wav",
+        "duration": 15.94,
+        "hash": "167156baf976b0be"
+      },
+      "missed-nap": {
+        "src": "two-systems/missed-nap.wav",
+        "duration": 11.01,
+        "hash": "673bc38f9108efc8"
+      }
+    },
+    "play-with-a-day": {
+      "read-chart": {
+        "src": "play-with-a-day/read-chart.wav",
+        "duration": 13.15,
+        "hash": "c5095509da956012"
+      },
+      "pick-bear": {
+        "src": "play-with-a-day/pick-bear.wav",
+        "duration": 8.42,
+        "hash": "bbe6114bf85163c3"
+      },
+      "try-nap": {
+        "src": "play-with-a-day/try-nap.wav",
+        "duration": 9.22,
+        "hash": "16158ad77412cb71"
+      },
+      "just-a-sketch": {
+        "src": "play-with-a-day/just-a-sketch.wav",
+        "duration": 7.79,
+        "hash": "16907bc70db5b67e"
+      }
+    },
+    "night-waves": {
+      "draw-waves": {
+        "src": "night-waves/draw-waves.wav",
+        "duration": 8.74,
+        "hash": "cfd34650dfa4316b"
+      },
+      "surface": {
+        "src": "night-waves/surface.wav",
+        "duration": 11.29,
+        "hash": "2daae49dbed77b23"
+      },
+      "baby-waves": {
+        "src": "night-waves/baby-waves.wav",
+        "duration": 8.61,
+        "hash": "a3574cd641a74b85"
+      },
+      "pip-calls": {
+        "src": "night-waves/pip-calls.wav",
+        "duration": 13.28,
+        "hash": "a6d6a1f7e70fec13"
+      },
+      "count-babies": {
+        "src": "night-waves/count-babies.wav",
+        "duration": 10.82,
+        "hash": "55aa6a7eec0ca3a2"
+      },
+      "no-link": {
+        "src": "night-waves/no-link.wav",
+        "duration": 10.99,
+        "hash": "600718ef9321d141"
+      },
+      "new-thought": {
+        "src": "night-waves/new-thought.wav",
+        "duration": 13.6,
+        "hash": "3a8fbfb3baba3528"
+      },
+      "safe-crib": {
+        "src": "night-waves/safe-crib.wav",
+        "duration": 14.9,
+        "hash": "dd5e90e6f3a35b44"
+      },
+      "sleepy-feeds": {
+        "src": "night-waves/sleepy-feeds.wav",
+        "duration": 18.03,
+        "hash": "6d86e9f9e7156878"
+      }
+    },
+    "three-ages": {
+      "sleep-ranges": {
+        "src": "three-ages/sleep-ranges.wav",
+        "duration": 15.02,
+        "hash": "f1a6a4c4523e8cbf"
+      },
+      "wide-bars": {
+        "src": "three-ages/wide-bars.wav",
+        "duration": 8.73,
+        "hash": "0bb4d9b0b254d315"
+      },
+      "nap-fades": {
+        "src": "three-ages/nap-fades.wav",
+        "duration": 16.58,
+        "hash": "c2500b1a9da08b92"
+      },
+      "one-more": {
+        "src": "three-ages/one-more.wav",
+        "duration": 15.84,
+        "hash": "c5d5dc8e3d41bb62"
+      },
+      "tiny-choices": {
+        "src": "three-ages/tiny-choices.wav",
+        "duration": 9.95,
+        "hash": "190ff1676ec3d0aa"
+      },
+      "dragon": {
+        "src": "three-ages/dragon.wav",
+        "duration": 13.93,
+        "hash": "b16c25af7d983d8e"
+      },
+      "nightmare": {
+        "src": "three-ages/nightmare.wav",
+        "duration": 12.28,
+        "hash": "1075d2df32957f05"
+      },
+      "night-terror": {
+        "src": "three-ages/night-terror.wav",
+        "duration": 19.07,
+        "hash": "f791dbf54ebe37ff"
+      }
+    },
+    "borrowed-calm": {
+      "dull-idea": {
+        "src": "borrowed-calm/dull-idea.wav",
+        "duration": 12.45,
+        "hash": "8282f79a82b78579"
+      },
+      "more-nights": {
+        "src": "borrowed-calm/more-nights.wav",
+        "duration": 13.71,
+        "hash": "05f21aa0dc094d3f"
+      },
+      "dim-lights": {
+        "src": "borrowed-calm/dim-lights.wav",
+        "duration": 14.4,
+        "hash": "322b345bcc7a835d"
+      },
+      "share-breath": {
+        "src": "borrowed-calm/share-breath.wav",
+        "duration": 15.41,
+        "hash": "ccb6297a5b8b1e68"
+      },
+      "calm-enough": {
+        "src": "borrowed-calm/calm-enough.wav",
+        "duration": 8.04,
+        "hash": "b0029b9a915debe2"
+      },
+      "three-at-once": {
+        "src": "borrowed-calm/three-at-once.wav",
+        "duration": 17.79,
+        "hash": "5c618cc40f923a86"
+      },
+      "overlap": {
+        "src": "borrowed-calm/overlap.wav",
+        "duration": 16.34,
+        "hash": "018b87fbda8ad0a1"
+      }
+    },
+    "and-you": {
+      "still-awake": {
+        "src": "and-you/still-awake.wav",
+        "duration": 5.18,
+        "hash": "c590d62b1743a8fa"
+      },
+      "parent-sleep": {
+        "src": "and-you/parent-sleep.wav",
+        "duration": 16.04,
+        "hash": "b0d745248184f2ea"
+      },
+      "low-battery": {
+        "src": "and-you/low-battery.wav",
+        "duration": 10.32,
+        "hash": "2cfe4b2d76c05edb"
+      },
+      "training-debate": {
+        "src": "and-you/training-debate.wav",
+        "duration": 23.18,
+        "hash": "5f78dc0dd14f71bd"
+      },
+      "small-kindness": {
+        "src": "and-you/small-kindness.wav",
+        "duration": 11.15,
+        "hash": "6ff19b955ff73d13"
+      },
+      "ask-doctor": {
+        "src": "and-you/ask-doctor.wav",
+        "duration": 20.96,
+        "hash": "95f4ff4708bb06c7"
+      },
+      "makes-sense": {
+        "src": "and-you/makes-sense.wav",
+        "duration": 11.96,
+        "hash": "6437b143283c2446"
+      },
+      "good-night": {
+        "src": "and-you/good-night.wav",
+        "duration": 5.86,
+        "hash": "011e582dbb6b77f3"
+      }
+    }
+  }
+}
