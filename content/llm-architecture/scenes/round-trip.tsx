@@ -17,6 +17,7 @@ import {
 
 const ROWS = PROMPT.map((_, i) => i);
 const BUG = 1;
+const IT = 8;
 const LAST = PROMPT.length - 1;
 
 // two-files
@@ -312,14 +313,42 @@ export function RoundTripAnimation() {
       );
     show('.shape-out', s, at(s, 'same shape', -0.1), 0.3);
 
+    show('.stream-label', s, at(s, 'residual stream'));
+    // One row, followed through the stack: in at the left, out with context at the right.
+    const watch = at(s, 'Watch the row');
+    fade('.row-other', 0.25, s, watch);
+    show('.it-in', s, watch, 0.3);
+    tl.set('.it-moving', { opacity: 0 }, 0)
+      .set('.it-moving', { opacity: 1 }, at(s, 'each block'))
+      .fromTo(
+        '.it-moving',
+        { x: MATRIX.inX },
+        { x: MATRIX.hideX, duration: dur(s, 0.8), ease: 'power1.in' },
+        at(s, 'each block'),
+      )
+      .set('.it-moving', { opacity: 0 }, at(s, 'each block', 0.8));
+    show('.it-out', s, at(s, 'clues'), 0.3);
+
     // score-vocab — only the last vector continues; it fans out into scores.
     s = 'score-vocab';
     fade(
-      ['.block', '.block-copy', '.times', '.matrix-in', '.out-other', '.shape', '.layer-label'],
+      [
+        '.stream-label',
+        '.it-in',
+        '.it-out',
+        '.block',
+        '.block-copy',
+        '.times',
+        '.matrix-in',
+        '.out-other',
+        '.shape',
+        '.layer-label',
+      ],
       0,
       s,
       at(s),
     );
+    fade('.row-other', 1, s, at(s));
     tl.to(
       '.out-last',
       {
@@ -603,7 +632,7 @@ export function RoundTripAnimation() {
           </text>
         ))}
         <text className="vocab-note" x={160} y={168} textAnchor="middle" {...muted} fontSize={14}>
-          12 of 151,936 vocabulary entries
+          vocabulary: 151,936 entries
         </text>
 
         {/* same-bug */}
@@ -638,14 +667,15 @@ export function RoundTripAnimation() {
           <g key={name} className="matrix-in">
             <g className={name === 'matrix-moving' ? name : undefined}>
               {PROMPT.map((t, i) => (
-                <VectorStrip
-                  key={i}
-                  x={name === 'matrix-moving' ? 0 : MATRIX.inX}
-                  y={matrixY(i)}
-                  width={MATRIX.w}
-                  height={MATRIX.h}
-                  seed={t.id}
-                />
+                <g key={i} className={i === IT ? undefined : 'row-other'}>
+                  <VectorStrip
+                    x={name === 'matrix-moving' ? 0 : MATRIX.inX}
+                    y={matrixY(i)}
+                    width={MATRIX.w}
+                    height={MATRIX.h}
+                    seed={t.id}
+                  />
+                </g>
               ))}
             </g>
           </g>
@@ -654,10 +684,43 @@ export function RoundTripAnimation() {
           {ROWS.map((i) => (
             <g key={i} className={`out-strip ${i === LAST ? 'out-last' : 'out-other'}`}>
               {/* Seeded by position: in context, the two " is" are no longer the same vector. */}
-              <VectorStrip y={matrixY(i)} width={MATRIX.w} height={MATRIX.h} seed={i + 0.5} />
+              <g className={i === IT ? undefined : 'row-other'}>
+                <VectorStrip y={matrixY(i)} width={MATRIX.w} height={MATRIX.h} seed={i + 0.5} />
+              </g>
             </g>
           ))}
         </g>
+        <g className="it-moving">
+          <VectorStrip
+            y={matrixY(IT)}
+            width={MATRIX.w}
+            height={MATRIX.h}
+            seed={PROMPT[IT]?.id ?? 0}
+          />
+        </g>
+        {(['in', 'out'] as const).map((side) => (
+          <g key={side} className={`it-${side}`}>
+            <rect
+              x={(side === 'in' ? MATRIX.inX : MATRIX.outX) - 1.5}
+              y={matrixY(IT) - 1.5}
+              width={MATRIX.w + 3}
+              height={MATRIX.h + 3}
+              rx={2}
+              fill="none"
+              stroke="var(--tm-text)"
+              strokeWidth={1.75}
+            />
+            <text
+              x={side === 'in' ? MATRIX.inX + MATRIX.w + 4 : MATRIX.outX - 4}
+              y={matrixY(IT) + 8}
+              textAnchor={side === 'in' ? 'start' : 'end'}
+              {...code}
+              fontWeight={700}
+            >
+              it
+            </text>
+          </g>
+        ))}
         {[3, 2, 1].map((n) => (
           <rect
             key={n}
@@ -696,9 +759,12 @@ export function RoundTripAnimation() {
           </text>
         </g>
 
+        <text className="stream-label" x={312} y={16} textAnchor="end" {...strong}>
+          residual stream
+        </text>
         {/* score-vocab */}
         <text className="last-label" x={10} y={30} {...muted}>
-          last vector
+          normalized last row
         </text>
         <path className="output-in" d="M67 56 V76" {...line} strokeWidth={2} />
         <g className="output">

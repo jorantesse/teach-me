@@ -62,6 +62,8 @@ function demo({ at }: Cues) {
     { at: at('speed-ceiling'), lit: 'speed' },
     { at: at('speed-ceiling', 'Each new token'), lit: 'weights' },
     { at: at('speed-ceiling', 'So divide'), lit: 'speed' },
+    { at: at('speed-ceiling', 'Then add the cache'), lit: 'cache' },
+    { at: at('speed-ceiling', "That's why"), lit: 'speed' },
 
     // Ends in an overflow: something for the learner to fix.
     { at: at('try-it'), set: { model: 'Qwen3-32B' }, lit: 'model' },
@@ -208,18 +210,29 @@ function Speed({ model, result, isLit }: { model: Model; result: Estimate; isLit
   return (
     <div className="wf-speed" {...lit(isLit)}>
       <Readout
-        label={result.free < 0 ? 'Speed ceiling, if it fit' : 'Speed ceiling'}
+        label="Weights only"
         value={`${Math.round(result.speed)} tokens/s`}
-        note={`= ${Math.round(BANDWIDTH).toLocaleString('en-US')} GiB/s bandwidth ÷ ${result.read.toPrecision(3)} GiB${share}`}
+        note={`${Math.round(BANDWIDTH).toLocaleString('en-US')} GiB/s ÷ ${result.read.toPrecision(3)} GiB${share}`}
+      />
+      <Readout
+        label="Weights + one KV read"
+        value={`${Math.round(result.withCache)} tokens/s`}
+        note={`Same bandwidth ÷ (${result.read.toPrecision(3)} + ${result.cache.toFixed(1)}) GiB`}
       />
       <p className="wf-caveat">
-        Theoretical, for one user.{' '}
-        {sparse ? (
-          <strong>Real setups stay far below this: other costs take over.</strong>
-        ) : (
-          'Real speed is lower.'
-        )}
+        {result.free < 0 && <strong>Hypothetical if it fit. </strong>}
+        Single-user decode estimates. Compute, reuse and kernel overhead affect actual speed.
+        {sparse && ' Expert traffic is approximated by active parameter share.'}
       </p>
+      <details className="wf-aside">
+        <summary>Same math, faster code: FlashAttention</summary>
+        <p>
+          Some speedups change the architecture. Others leave the math alone. FlashAttention
+          computes the same full attention, but in small tiles that fit in the GPU’s fast on-chip
+          memory, so the big score grid never has to be stored. Think cache-friendly loops, not a
+          new algorithm.
+        </p>
+      </details>
     </div>
   );
 }

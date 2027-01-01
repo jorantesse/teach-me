@@ -621,7 +621,7 @@ export const BLOCK_CODE = { font: 14, char: 14 * 0.602, line: 18 } as const;
 /**
  * The same block as two lines of code; (0, 0) is the start of the first baseline, 178 units wide.
  * Each line is a group `block-code-attention|mlp`. To show it without norms first, hide `code-norm`
- * and set `code-arg` (the inner `x)`) to `x: -5 * BLOCK_CODE.char`; tween that back to 0 before
+ * and set `code-arg` (the inner `x)`) to `x: -6 * BLOCK_CODE.char`; tween that back to 0 before
  * `code-norm` appears.
  */
 export function BlockCode({ x, y, ...rest }: GroupProps & { x?: number; y?: number }) {
@@ -655,12 +655,12 @@ export function BlockCode({ x, y, ...rest }: GroupProps & { x?: number; y?: numb
                 fill={PARTS[id].color}
               />
               <text className="code-norm" x={inner}>
-                norm(
+                norm{i + 1}(
               </text>
-              <text className="code-arg" x={inner + 5 * char}>
+              <text className="code-arg" x={inner + 6 * char}>
                 x)
               </text>
-              <text className="code-norm" x={inner + 7 * char}>
+              <text className="code-norm" x={inner + 8 * char}>
                 )
               </text>
             </g>

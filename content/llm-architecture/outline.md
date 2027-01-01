@@ -3,16 +3,16 @@
 - **Slug:** `llm-architecture`
 - **Description:** Follow one 12-token prompt through a real 8-billion-parameter model: what the parts are, what the math does, what fits on a 32 GB GPU, and which engineers work on which part.
 - **Audience:** Experienced software engineers who use AI coding agents daily. Fluent in code, arrays and systems thinking; no linear algebra or ML training background assumed.
-- **Length:** ~13 min (~9 min narration, the rest exploring). Narration budget ~1,350 words in total; the per-scene budgets below are ceilings.
-- **Narration:** voice `Puck`, style "quick, dry and friendly — one engineer showing another something cool; brisk pace, no hype"
+- **Target length:** ~17–19 min including exploration. About 1,700 narrated words across eight scenes; even density matters more than the total (one idea per segment, ~10 s).
+- **Narration:** keep the existing Sulafat voice and conversational engineering style.
 
 ## Learning goals
 
-1. Learner can trace a prompt through a transformer (tokens → vectors → blocks → scores → next token) and state the tensor shape at each step.
+1. Learner can trace a prompt through a transformer (tokens → vectors → blocks → scores → next token) and state the tensor shape at each step. Distinguish prompt prefill from single-token decode.
 2. Learner can work through one attention head by hand with small numbers, and explain what multiple heads, position encoding and the KV cache add.
 3. Learner can name the parts of a transformer block and derive a model's parameter count from its `config.json`.
 4. Learner can read a modern model's spec (mixture of experts, hybrid attention, quantization) and estimate whether it fits in 32 GB and what limits its speed.
-5. Learner can explain what training optimizes, using the same forward pass plus one loss number.
+5. Learner can explain what training optimizes, using the same forward pass plus one loss number. Explain why training can score many positions in parallel while generation depends on earlier samples.
 6. Learner can tell apart the main AI engineering roles by daily work, by the part of the model they touch, and by distance from ordinary software engineering.
 
 ## Guidance for later stages
@@ -33,16 +33,16 @@
 - **Kind:** narrated
 - **Why this kind:** a fixed pipeline whose order matters; builds the map every later scene zooms into.
 - **Goals:** 1
-- **Word budget:** ~190
+- **Word budget:** ~220
 - **Beats:**
-  1. A model you can download is two things: a short JSON config and a big file of numbers. Qwen3-8B: a page of JSON, 8.19 billion numbers, 16 GB. Everything else is a loop around one pure function.
-  2. Text becomes tokens. The prompt splits into 12, each an integer: " bug" is 9876. The vocabulary has 151,936 entries.
+  1. Load the model architecture from code, its dimensions from JSON and its learned weights from one or more files (~16 GB at 16 bits). A separate tokenizer maps text to IDs. Start with the stateless forward pass, then add caching.
+  2. Text becomes tokens. The prompt splits into 12, each an integer: " bug" is 9876. Byte-level BPE starts from bytes and applies learned merges. A token can cover part of a word or include a leading space. The model reserves 151,936 rows, including padding.
   3. Each integer indexes a table of 151,936 rows × 4,096 columns. It's an array lookup, no cleverness. Result: a `[12, 4096]` array. At this point " bug" has the same vector whether it's software or an insect.
-  4. 36 identical-shaped blocks each take `[12, 4096]` and return `[12, 4096]`. This is where the vectors pick up context.
-  5. The last row is multiplied by a final matrix and becomes 151,936 scores, one per possible next token. Highest: " code". The model has reviewed the claim "not in my code" and has doubts.
+  4. 36 identical-shaped blocks each take `[12, 4096]` and return `[12, 4096]`. This is where the vectors pick up context. Call this array the residual stream. Trace the row for " it" from a fixed lookup to a context-dependent representation as blocks add updates; highlight that row going in and coming out.
+  5. After final RMSNorm, the last row is multiplied by a final matrix and becomes 151,936 scores, one per output row. Highest: " code". The model has reviewed the claim "not in my code" and has doubts.
   6. Append the chosen token, call the function again. That loop is all of text generation. Always taking the top token continues: "…it is in the code that is called by my code."
 - **Visual:** Config snippet (4 lines: `hidden_size: 4096`, `num_hidden_layers: 36`, `num_attention_heads: 32`, `vocab_size: 151936`) next to a large "weights" block. Prompt splits into 12 chips, IDs appear under them. Chips drop into a tall table and come out as 12 strips. Strips travel through a stack labelled ×36, the shape label staying the same. The last strip fans out into a bar chart with " code" on top. A chip flies back to the end of the prompt and an arrow closes the loop.
-- **Checkpoint:** "The function keeps nothing between calls. So when a chatbot remembers what you said ten minutes ago, where is that memory?"
+- **Checkpoint:** "Every call to the function starts from scratch. So when a chatbot remembers what you said ten minutes ago, where is that memory?"
 
 ### 2. `attention-by-hand` — Attention, by hand
 
@@ -51,7 +51,7 @@
 - **Goals:** 2
 - **Word budget:** ~210
 - **Beats:**
-  1. Take the token " it". On its own, its vector doesn't know what "it" refers to. Attention lets a token pull information from tokens before it.
+  1. Take the token " it". On its own, its vector doesn't know what "it" refers to. Attention lets a token pull information from itself and tokens before it.
   2. Each token's vector is multiplied by three learned matrices to get three smaller vectors: a query (what I'm looking for), a key (what I can be found by), a value (what I hand over). Think of a hash map where every key matches a bit, and you get a blend instead of one hit.
   3. Compare with a dot product: multiply pairwise, add up. Query of " it" `[2,0,1,1]` against key of " bug" `[2,1,1,1]` = 4+0+1+1 = 6. Against " code" `[0,2,1,1]` = 2. Against itself `[1,0,0,0]` = 2. Bigger means a better match.
   4. Divide by the square root of the vector width (√4 = 2) so scores don't blow up as vectors get wider: 3, 1, 1.
@@ -68,31 +68,34 @@
 - **Kind:** narrated
 - **Why this kind:** three additions to one picture, each solving a problem the previous picture has.
 - **Goals:** 2, 4
-- **Word budget:** ~210
+- **Word budget:** ~320
 - **Beats:**
-  1. One head asks one question. Qwen3-8B runs 32 per layer, each 128 wide with its own matrices. Outputs are concatenated to 4,096 and mixed by one more matrix.
-  2. A real head: layer 12, head 1 (counting from zero). " it" puts 74% of its attention on " bug". Nobody programmed that; training found it. Many other tokens in this head put around 90% on the very first token, which is a common way for a head to say "nothing for me here".
-  3. Problem: a dot product has no idea where tokens are. Fix: rotate each query and key by an angle that grows with its position (RoPE, rotary position embedding). What's left in the dot product depends on the distance between two tokens, not on their absolute positions.
-  4. Problem: generating token 1,000 would recompute keys and values for the 999 before it. They can't change, because tokens never look right. So cache them. That's the KV cache: memoization, but it eats your VRAM.
-  5. Size it: 36 layers × (key + value) × 32 heads × 128 numbers × 2 bytes = 576 KiB per token. So Qwen3 lets every 4 query heads share one key/value head: 8 instead of 32 (grouped-query attention). Now 144 KiB per token, 5.6 GiB at 40,960 tokens.
+  1. Qwen3-8B has 32 heads of width 128, each with its own query projection. Concatenate the 32 outputs to 4,096 and mix with the output projection. Hold back the shared keys and values until beat 5, where they solve a problem.
+  2. A real head: layer 12, head 1 (counting from zero). " it" puts 74% of its attention on " bug". This measures the mixing weight. To assess the effect on predictions we also need the values and downstream operations. Many rows focus on the first token, a pattern called an attention sink. Its function here is uncertain. Weights show what gets mixed in, not what decides the prediction.
+  3. Problem: a dot product has no idea where tokens are. Fix: rotate each query and key by an angle that grows with its position (RoPE, rotary position embedding). Different coordinate pairs rotate at different rates. For fixed input vectors the rotation contributes relative position to the dot product.
+  4. Generating token 1,000 would recompute keys and values for every token before it. Causality means appending a token leaves them unchanged, so cache them.
+  5. If every query had separate K/V: 36 layers × (key + value) × 32 heads × 128 numbers × 2 bytes = 576 KiB per token. Qwen3-8B lets every 4 query heads share one key/value head: 8 instead of 32 (grouped-query attention). Now 144 KiB per token, 5.6 GiB at 40,960 tokens.
+  6. Prefill processes all 12 prompt positions together and produces the first prediction. Decode feeds just the sampled token through the stack, appends its K/V and predicts again.
+  7. Double the prompt: cache and MLP work double, full attention during prefill roughly quadruples. Three separate segments for beats 6 and 7.
 - **Visual:** The 12×12 grid from scene 2 multiplies into a fan of 32. One comes forward as a real heatmap (matrix in "Reference data") with the " it" row highlighted and the " bug" cell labelled 0.74. Then two arrows on a dial: positions 1 and 8, angle between them; both shift by 100 positions and the angle stays the same (toy: 10° per step, 70° apart, cos 70° = 0.34 both times). Then a cache as an append-only log: each new token adds one column while old columns stay. Last, 32 key/value blocks collapse into 8, and the bytes-per-token counter drops from 576 to 144 KiB.
-- **Checkpoint:** "An agent session has grown to 100,000 tokens. Which part of the GPU's work now grows with every new token, even though the weights haven't changed?"
+  - Contrast prefill [12, 4096] with decode [1, 4096] attending over 13 positions. At fixed model width, doubling prompt length roughly quadruples full-attention work and doubles MLP work and KV storage. Each cached decode step still reads a growing prefix, O(n) for full attention. Tie prefill to first-token latency and decode to time between tokens. For the doubled prompt, draw the 12- and 24-token grids to scale: twice the side, about four times the area.
+- **Checkpoint:** "An agent session has grown to 32,000 tokens. Which part of the GPU's work now grows with every new token, even though the weights haven't changed?"
 
 ### 4. `block` — The block, and where 8 billion numbers live
 
 - **Kind:** narrated
 - **Why this kind:** assembly followed by a running sum; both are sequences.
 - **Goals:** 1, 3
-- **Word budget:** ~190
+- **Word budget:** ~230
 - **Beats:**
   1. Attention moves information between tokens. The other half of a block, the MLP (feed-forward network), works on each token alone. Attention is the network call; the MLP is local compute.
-  2. MLP: widen from 4,096 to 12,288, apply a nonlinear gate, shrink back. Gate and content are two projections multiplied together (SwiGLU). Without a nonlinearity, stacked matrices would collapse into a single matrix.
+  2. MLP: widen from 4,096 to 12,288, apply a nonlinear gate, shrink back. Gate and content are combined as down(SiLU(gate(x)) * up(x)) (SwiGLU). Without a nonlinearity, stacked matrices would collapse into a single matrix.
   3. Residuals: each part adds its output to the vector instead of replacing it. Layers submit diffs, they don't rewrite the file. That keeps a 36-layer stack trainable.
-  4. Normalization: before each part, rescale the vector to a standard size, so numbers don't drift over 36 layers (RMSNorm).
-  5. That's the whole block, in two lines of code. Repeat 36 times with different weights.
+  4. RMSNorm divides each row by its root mean square with a small stability term and applies learned per-channel scales. Each branch gets a normalized input. The residual stream itself can still grow.
+  5. That's the whole block, in two lines of code. Repeat 36 times with different weights. Show x = x + attention(norm1(x)), then x = x + mlp(norm2(x)). Finish the stack with logits = output(final_norm(x[-1])).
   6. Now count, straight from the config. Attention per layer: 41.9M. MLP per layer: 151.0M. Times 36, plus the embedding table and the output matrix at 622M each: 8.19 billion. It matches the published count exactly.
   7. Two thirds of the model is MLP. Attention gets the famous paper; the MLP gets the parameters.
-- **Visual:** One horizontal strip (the residual stream) runs through the scene. An attention box and an MLP box branch off, each with a small norm box in front and a plus sign where it rejoins. Code beside it: `x = x + attn(norm(x))` / `x = x + mlp(norm(x))`. The MLP opens to show 4,096 → 12,288 → 4,096. The block stamps out ×36. Finally a stacked bar fills to 8.19B: MLP 66%, attention 18%, embedding + output 15%.
+- **Visual:** One horizontal strip (the residual stream) runs through the scene. An attention box and an MLP box branch off, each with a small norm box in front and a plus sign where it rejoins. Code beside it: `x = x + attn(norm1(x))` / `x = x + mlp(norm2(x))`. The MLP opens to show 4,096 → 12,288 → 4,096. The block stamps out ×36. Finally a stacked bar fills to 8.19B: MLP 66%, attention 18%, embedding + output 15%.
 - **Optional toy numbers, if a value needs showing:** gate `[2, -2]` through SiLU → `[1.76, -0.24]`, times content `[3, 3]` → `[5.28, -0.72]`. RMSNorm: `[3, 4]` has root mean square 3.54 → `[0.85, 1.13]`.
 - **Checkpoint:** "Delete either every attention layer or every MLP. Which saves more memory, and which leaves a model that can't connect two words?"
 
@@ -101,18 +104,19 @@
 - **Kind:** interactive
 - **Why this kind:** temperature and loss are both "turn it and watch the bars move" ideas. The data is the real output for the running prompt.
 - **Goals:** 1, 5
-- **Word budget:** ~150 (intro)
+- **Word budget:** ~270 (intro)
 - **Beats (intro narration):**
   1. These are the real scores for the prompt. Softmax again: scores in, probabilities out. " code" gets 20%, " problem" 10%, and there's a long tail behind them.
-  2. Temperature divides the scores before the softmax. Low: the leader takes everything. High: the tail gets a vote. Top-p then keeps only the most likely tokens that together reach 90%. Drag it and sample a few.
+  2. Temperature divides the scores before the softmax. Lower temperatures concentrate mass on the leaders. High: the tail gets a vote. At p = 0.9, top-p then keeps only the most likely tokens that together reach 90%. Drag it and sample a few.
   3. Now switch to training. Same function, but this time we know the word that came next. The loss is minus the log of the probability the model gave it. Confident and right: near zero. Surprised: large.
-  4. Training nudges all 8 billion numbers so the loss drops a little, then repeats over trillions of tokens. The arrows show which scores get pushed up and which down. That's the objective behind the base model; fine-tuning on conversations and reinforcement learning come after.
+  4. Slide the prompt one place to form targets. Inputs [The, bug, is] predict [bug, is, not]. During pretraining all three answers are available. The causal mask lets us score all positions in parallel without leaking future tokens. Generation must wait for each sample.
+  5. Average loss over supervised positions. Backpropagation computes weight gradients and an optimizer updates parameters to reduce expected loss over many batches. Individual steps can raise loss. Instruction tuning on example conversations and feedback-based training help turn a text predictor into an assistant.
 - **Visual / interaction:**
-  - Horizontal bars: top 10 tokens plus an "everything else (151,926 tokens)" bar.
-  - **Generate mode:** temperature slider 0.2–2.0 in steps of 0.1; "top-p 0.9" toggle with the text "N candidates survive"; a "Sample" button that appends the drawn word to the sentence and keeps a short history of draws. A draw from outside the top 20 shows as "‹something from the tail›" because only the top 20 have names in the data.
-  - **Train mode:** pick the true next word from " code", " problem", " compiler", " kitchen". Show probability and loss, and an arrow per bar: size `p − 1` for the true word (pushed up), `p` for the others (pushed down). Temperature is fixed at 1.
+  - Horizontal bars: top 10 tokens plus an "everything else (151,926 other output rows)" bar.
+  - **Generate mode:** temperature slider 0.2–2.0 in steps of 0.1; "top-p 0.9" toggle with the text "N candidates survive"; a "Sample" button that shows one alternative completion of the unchanged prompt and keeps a short history of draws. A draw from outside the top 20 shows as "‹something from the tail›" because only the top 20 have names in the data.
+  - **Train mode:** pick the true next word from " code", " problem", " compiler", " kitchen". Show probability and loss, and label the logit gradient p − y, where y is 1 for the target and 0 elsewhere. Arrows show the opposite direction, y − p, for direct logit descent. Actual weight updates couple the logits. Disable sampling controls in training.
   - Reference line: guessing uniformly over the vocabulary has a loss of 11.9. " kitchen" scores 11.0, so the model gives it only about 2.5 times the probability of a uniform guess.
-- **Checkpoint:** "At which temperature does "everything else" outweigh the ten named words? And why would you want a coding agent well below it?" (From the data: the mass outside the top 10 is 48.8% at 1.0 and 61.7% at 1.1.)
+- **Checkpoint:** "With top-p off, at which temperature does "everything else" outweigh the ten named words? Does a more concentrated distribution guarantee correct code?" (From the data: the mass outside the top 10 is 48.8% at 1.0 and 61.7% at 1.1.)
 
 ### 6. `variants` — Same skeleton, swapped parts
 
@@ -125,9 +129,9 @@
   2. Swap the MLP for a mixture of experts. Qwen3-30B-A3B has 128 smaller MLPs per layer; a small router scores them and each token uses 8. It stores 30.5 billion parameters and uses about 3 billion per token. You pay rent on all of them but only talk to a few.
   3. The "experts" aren't a lawyer and a Python guy. The split is learned and rarely maps to human topics.
   4. Swap some of the attention. gpt-oss-20b alternates full attention with layers that only see the last 128 tokens.
-  5. Or replace the log with a running aggregate: Qwen3.8-27B uses Gated DeltaNet, a form of linear attention, in 3 of every 4 layers. Its state has a fixed size however long the context gets. The catch is that it's a lossy summary, so every fourth layer keeps real attention for exact lookups.
+  5. Or replace the log with a running aggregate: Qwen3.8-27B uses Gated DeltaNet, a form of linear attention, in 3 of every 4 layers. Its state has a fixed size however long the context gets. The catch is that it's a lossy summary, so every fourth layer keeps full attention for direct access to individual past positions. Access does not guarantee accurate retrieval.
   6. Or keep the log and read less of it: sparse attention uses a cheap index to pick which older tokens to attend to. Qwen4-35B-A3B, from December 2026, combines all of it: experts, linear layers, sparse attention with a budget of 2,048 tokens.
-  7. So a spec sheet is readable now. "35B-A3B" means 35 billion stored, 3 billion active. And read the file size too: Qwen4's name leaves out a 20-billion-parameter lookup table.
+  7. So a spec sheet is readable now. "35B-A3B" advertises roughly 35 billion parameters with 3 billion active per token. And read the file size too: Qwen4's name leaves out a 20-billion-parameter lookup table.
 - **Visual:** The block from scene 4 at center. The MLP box flips into a grid of 128 small squares; 8 light up, and a different 8 for the next token. Then the attention box: a column of layers labelled full / window / linear / sparse. For each type a small context strip shows what is kept: everything, the last 128, one fixed-size box, a few picked cells. Last frame: a spec sheet for Qwen4-35B-A3B with each line linked to its part of the diagram.
 - **Checkpoint:** "A config says `num_experts: 256`, `num_experts_per_tok: 8`, and three linear layers for each full-attention layer. Which of these saves memory, which saves bandwidth, and which does neither for the weights you must store?"
 
@@ -136,22 +140,23 @@
 - **Kind:** interactive
 - **Why this kind:** three multiplications with real trade-offs; learners build the intuition by breaking the budget themselves.
 - **Goals:** 3, 4
-- **Word budget:** ~140 (intro)
+- **Word budget:** ~190 (intro)
 - **Beats (intro narration):**
-  1. A 32 GB consumer GPU like the RTX 5090 has one hard budget. Two things fill it: weights, and the KV cache.
+  1. Budget for weights, cache and runtime allocations. Assume one sequence and 16-bit cached keys and values.
   2. Weights are parameters times bits. Quantization stores small integers plus a shared scale: a bit of rounding error, and at four bits the file is about 30% of its 16-bit size. (On screen, toy: `[0.12, -0.50, 0.33, 0.07]`, scale 0.0714 → integers `[2, -7, 5, 1]` → back to `[0.14, -0.50, 0.36, 0.07]`.)
-  3. Speed has a ceiling too. Each new token has to read every active weight from memory once. The card moves 1,792 GB per second, so divide by the active bytes. Bandwidth is the limit here, not math.
+  3. Single-user decode often spends much of its time reading weights. Divide peak bandwidth by estimated active weight bytes for a rough comparison. At long contexts, reading the cache can also dominate. For example, at 40K the 32B model has 10 GiB of cached K/V alongside 18.4 GiB of four-bit weights.
   4. Pick a model, a precision and a context length. Find the config that fits a 256K context.
 - **Visual / interaction:**
   - Controls: model (5 options), precision (16-bit / 8-bit / 4-bit), context (8K, 32K, 40K, 128K, 256K; options above the model's published maximum are disabled, with the reason shown).
   - A vertical 32 GiB tank fills with weights, KV cache and a fixed 1.5 GiB runtime reserve (an assumption; label it "~1.5 GiB runtime"). Overflow spills over the top with "CUDA out of memory" and the number of GiB missing.
-  - Readouts: weights GiB, cache GiB, free GiB, theoretical max tokens/s with the note "ceiling for one user; real speed is lower, and far lower for sparse models".
+  - Readouts: weights GiB, cache GiB, estimated free GiB and two bandwidth estimates in tokens/s. Compare weights alone with weights plus one full KV read per decode step.
+  - Optional note (collapsed): FlashAttention computes the same attention in tiles. Architecture and efficient implementation are separate concerns.
   - A "show the math" line with the current numbers filled in.
   - Bonus chip "DeepSeek-V4-Flash": 159.6 GB on disk as published. Result: "you're going to need a bigger boat". No cache or speed shown.
   - Formulas and data are in "Reference data".
 - **Checkpoint:** "Exactly one of the five models holds a 256K context here. Which one, and which two choices in its attention layers make that possible?" (Answer: Qwen3.6-35B-A3B at 4-bit, ~27 GiB. Linear attention layers and few key/value heads keep the cache at 5 GiB. Mixture of experts helps its speed, not its fit.)
 
-### 8. `who-does-what` — Who works on which part
+### 8. `who-does-what` — Who works on which part (optional)
 
 - **Kind:** interactive
 - **Why this kind:** learners care about different roles; a map to explore gives depth on demand without a long list being read out.
@@ -162,9 +167,9 @@
   2. On the left, research. The daily unit is the experiment: form a hypothesis, train something, find out you were wrong, with graphs.
   3. In the middle, systems. Keep thousands of GPUs busy, find out why a run slowed down, make each token cheaper. Scenes 3 and 7 are the job here: caches, batching, precision, bandwidth.
   4. On the right, applied. The model is a dependency you call. You build context, tools, retrieval and agents around it, and then prove it works. In one analysis of 35,000 job ads for AI engineers in 2026, 73% mention LLMs and 9% mention training models.
-  5. What sets applied work apart from ordinary software is evals: tests for a function that gives a different answer each time. In a 2026 survey of about a thousand engineers building with AI, 61% evaluate by looking at the output by hand. "LGTM" is still state of the art.
+  5. Evals measure quality across representative examples. Even a deterministic answer can be hard to grade when several answers are valid. In a self-selected 2026 survey of about a thousand engineers building with AI, 61% reported manual review. That measures adoption, not effectiveness; the screen says it was opt-in. Close on the joke that somebody still has to read the pull request.
   6. Pick a role to see the work, the math it touches, and what a software engineer already brings.
-- **Visual / interaction:** The model pipeline as a horizontal track (data → pretraining → post-training → serving → product). Role buttons sit above the stages they cover. Selecting a role lights up its stages and opens a card: "What the days contain", "Math you'd touch" (chips naming scenes 1–7), "What carries over from software", "What you'd need to learn", and a 4-step "distance from software engineering" scale. A secondary toggle, "What job ads ask for", shows the three-title comparison table as bars. Footnote on screen: "Activities from published job postings, December 2026. Titles vary by company. Distance is our judgment."
+- **Visual / interaction:** The model pipeline as a horizontal track (data → pretraining → post-training → serving → product). Role buttons sit above the stages they cover. Selecting a role lights up its stages and opens a card: "What the days contain", "Math you'd touch" (chips naming scenes 1–7), "What carries over from software", "What you'd need to learn", and a 4-step "distance from software engineering" scale. A secondary toggle, "What job ads ask for", shows the three-title comparison table as bars. Footnote on the role cards: "Activities from published job postings, December 2026. Titles vary by company. Distance is our judgment." (That is when the postings J1–J10 were read. The job-ad percentages have their own period, January–October 2026, shown in that view.)
 - **Role cards (content):** see the table in "Reference data".
 - **Checkpoint:** "A support agent gives a wrong answer 5% of the time. What would each of these roles do about it on Monday morning?"
 
@@ -185,7 +190,7 @@ Produced by running the published `Qwen/Qwen3-8B` weights (revision `b968826d9c4
 
 **Probabilities at temperature 1:** code 0.196, problem 0.100, test 0.066, system 0.050, way 0.023, environment 0.022. Tokens outside the top 20 hold 0.432 together.
 
-**Loss if this were the true next word:** code 1.63, problem 2.31, compiler 5.34 (p = 0.0048, rank 17), kitchen 11.03 (p = 0.000016, rank 2,721; logit 11.41). Uniform guess: ln(151,936) = 11.93.
+**Loss if this were the true next word:** code 1.63, problem 2.31 (2.30 when reconstructed from the rounded logits in scene 5), compiler 5.34 (p = 0.0048, rank 17), kitchen 11.03 (p = 0.000016, rank 2,721; logit 11.41). Uniform guess: ln(151,936) = 11.93.
 
 **Tail by temperature.** To compute exact probabilities at temperature T, add the tail as one extra entry: `Z = Σ exp(logit_i / T) + exp(tailLSE)`. "Top-p survivors" is how many tokens are needed to reach 90%.
 
@@ -244,7 +249,8 @@ The total equals the published count. [S1]
 - Budget: treat 32 GB as 32 GiB (1 GiB = 2^30 bytes). Runtime reserve 1.5 GiB is an assumption.
 - `weights GiB = file bytes / 2^30`, using the real file sizes below.
 - `cache GiB = cache bytes per token × context tokens / 2^30`; K = 1,024 tokens. Bytes per token = full-attention layers × 2 × KV heads × head size × 2 bytes. The small fixed state of linear-attention layers is ignored.
-- `max tokens/s = 1,792 × 10^9 / (file bytes × active parameters / total parameters)`. It ignores cache reads, compute and overhead, so it's an upper bound for one user without speculative decoding.
+- `weight-only tokens/s = 1,792 × 10^9 / (file bytes × active parameters / total parameters)`. This proxy assumes uniform bytes per parameter and one read per active weight. Embedding lookups, mixed precision, cache reuse, KV traffic, kernel overhead and compute can all change the result in either direction. Use for comparison only.
+- `with-cache tokens/s = peak GiB per second / (estimated active weight GiB + KV cache GiB)`. At 40K on Qwen3-32B Q4 this gives about 59 tokens/s.
 
 | Model           | Total params | Active params | Max context | Cache per token | 16-bit GB | 8-bit GB (Q8_0) | 4-bit GB (Q4_K_M) |
 | --------------- | ------------ | ------------- | ----------- | --------------- | --------- | --------------- | ----------------- |
@@ -258,10 +264,10 @@ GB here is 10^9 bytes. Real 4-bit files land near 4.9 bits per weight because sc
 
 Values to test the component against (1.5 GiB reserve included):
 
-- Qwen3-32B, 4-bit, 40K: 18.4 + 10.0 + 1.5 = 29.9 GiB, fits. Ceiling ~91 tokens/s.
+- Qwen3-32B, 4-bit, 40K: 18.4 + 10.0 + 1.5 = 29.9 GiB, fits. Weight-only estimate ~91 tokens/s.
 - Qwen3.8-27B, 8-bit, 32K: 27.1 + 2.0 + 1.5 = 30.6 GiB, fits. At 128K: 36.6, doesn't.
-- Qwen3.8-27B, 4-bit, 256K: 15.4 + 16.0 + 1.5 = 32.9 GiB, just misses. Ceiling ~108 tokens/s.
-- Qwen3.6-35B-A3B, 4-bit, 256K: 20.6 + 5.0 + 1.5 = 27.1 GiB, fits. Ceiling ~970 tokens/s, which no real setup reaches; at that point other overheads dominate.
+- Qwen3.8-27B, 4-bit, 256K: 15.4 + 16.0 + 1.5 = 32.9 GiB, just misses. Weight-only estimate ~108 tokens/s.
+- Qwen3.6-35B-A3B, 4-bit, 256K: 20.6 + 5.0 + 1.5 = 27.1 GiB, fits. Weight-only estimate ~970 tokens/s.
 
 ### Architecture facts (scene 6)
 
@@ -358,5 +364,5 @@ All opened on 2026-12-31. Configs are at `https://huggingface.co/<repo>/raw/main
 
 ## Open questions
 
-- Voice: `Puck` chosen for a livelier read than the default `Kore`. Listen to one scene before generating the rest.
+- Check revised narration timing against the existing Sulafat recording before regenerating audio.
 - Some model facts will date quickly (scene 6, December 2026). Recheck them if the lesson is produced much later.

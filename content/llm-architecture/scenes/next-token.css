@@ -443,3 +443,23 @@ ol.nt-history {
     background: Highlight;
   }
 }
+
+.nt-targets {
+  width: 100%;
+  font-size: 0.88em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.nt-targets caption {
+  text-align: left;
+  font-weight: 600;
+}
+.nt-targets th {
+  text-align: left;
+}
+.nt-targets td {
+  background: color-mix(in srgb, var(--tm-accent) 10%, transparent);
+}
+.nt-targets tr:last-child td {
+  font-weight: 700;
+}

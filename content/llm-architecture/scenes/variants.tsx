@@ -489,8 +489,8 @@ export function VariantsAnimation() {
     show('.missing', s, at(s, 'lossy', -0.1), 0.2);
     show('.is-lossy', s, at(s, 'lossy'), 0.3);
     show('.fourth-ring', s, at(s, 'every fourth', -0.1), 0.25);
-    lookup('full', at(s, 'keeps real', -0.2));
-    show('.is-exact', s, at(s, 'exact', -0.1), 0.3);
+    lookup('full', at(s, 'keeps full', -0.2));
+    show('.is-direct', s, at(s, 'direct access', -0.1), 0.3);
 
     // sparse-index — the whole log is stored, the index sweeps over it, a few tokens get read.
     s = 'sparse-index';
@@ -619,7 +619,7 @@ export function VariantsAnimation() {
         'variants: full keeps every token; a sliding window keeps the last 128, in every other ' +
         'layer of gpt-oss-20b; linear keeps one state of fixed size, in three of four layers of ' +
         'Qwen3.8-27B; sparse stores every token but reads a few picked by an index. Qwen4-35B-A3B ' +
-        'combines 256 experts with three linear layers per sparse layer. 35B is stored and 3B ' +
+        'combines 256 experts with three linear layers per sparse layer. 35B core weights and 3B ' +
         'active, but its files hold 56.8B: the name leaves out a 20B lookup table and 2B for ' +
         'multi-token prediction.'
       }
@@ -1051,8 +1051,8 @@ export function VariantsAnimation() {
           <text className="is-lossy" x={SIDE_X} y={51} {...strong}>
             linear: lossy
           </text>
-          <text className="is-exact" x={SIDE_X} y={65} {...strong}>
-            full: exact lookup
+          <text className="is-direct" x={SIDE_X} y={65} {...strong}>
+            full: direct access
           </text>
         </g>
         <g className="side-sparse">
@@ -1125,7 +1125,7 @@ export function VariantsAnimation() {
             {...strong}
             fontSize={14}
           >
-            35 billion stored
+            35B core weights
           </text>
           <text className="says-active" x={activeL} y={50} {...strong} fontSize={14}>
             3 billion active

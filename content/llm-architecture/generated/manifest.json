@@ -11,11 +11,6 @@
         "duration": 3.75,
         "hash": "0bcfb777231e73dd"
       },
-      "split-tokens": {
-        "src": "round-trip/split-tokens.wav",
-        "duration": 11.58,
-        "hash": "a9ed1fe4aff6eb79"
-      },
       "embed-lookup": {
         "src": "round-trip/embed-lookup.wav",
         "duration": 10.55,
@@ -25,16 +20,6 @@
         "src": "round-trip/same-bug.wav",
         "duration": 5.34,
         "hash": "c51835138e7796c6"
-      },
-      "block-stack": {
-        "src": "round-trip/block-stack.wav",
-        "duration": 8.5,
-        "hash": "76c76615d859e1f4"
-      },
-      "score-vocab": {
-        "src": "round-trip/score-vocab.wav",
-        "duration": 8.98,
-        "hash": "f4f6bfde4056ae06"
       },
       "append-loop": {
         "src": "round-trip/append-loop.wav",
@@ -48,11 +33,6 @@
       }
     },
     "attention-by-hand": {
-      "ask-it": {
-        "src": "attention-by-hand/ask-it.wav",
-        "duration": 9.67,
-        "hash": "49412bdabc3a282e"
-      },
       "query-key-value": {
         "src": "attention-by-hand/query-key-value.wav",
         "duration": 13.87,
@@ -93,11 +73,6 @@
         "duration": 6.28,
         "hash": "0904c2c1f4f62203"
       },
-      "causal-mask": {
-        "src": "attention-by-hand/causal-mask.wav",
-        "duration": 9.11,
-        "hash": "e776caa613a469d6"
-      },
       "one-liner": {
         "src": "attention-by-hand/one-liner.wav",
         "duration": 4.16,
@@ -105,20 +80,10 @@
       }
     },
     "attention-at-scale": {
-      "many-heads": {
-        "src": "attention-at-scale/many-heads.wav",
-        "duration": 10.02,
-        "hash": "f6987cc5d3373425"
-      },
       "real-head": {
         "src": "attention-at-scale/real-head.wav",
         "duration": 10.6,
         "hash": "e46572f0bdb023f0"
-      },
-      "first-token": {
-        "src": "attention-at-scale/first-token.wav",
-        "duration": 6.92,
-        "hash": "9d43d8100a0dccaf"
       },
       "no-position": {
         "src": "attention-at-scale/no-position.wav",
@@ -145,11 +110,6 @@
         "duration": 9.27,
         "hash": "c465968722ba1825"
       },
-      "cache-size": {
-        "src": "attention-at-scale/cache-size.wav",
-        "duration": 4.63,
-        "hash": "6f21b7d7fd62e6f4"
-      },
       "shared-heads": {
         "src": "attention-at-scale/shared-heads.wav",
         "duration": 10.74,
@@ -167,25 +127,10 @@
         "duration": 5.22,
         "hash": "966db9c0476a7e1d"
       },
-      "mlp-gate": {
-        "src": "block/mlp-gate.wav",
-        "duration": 6.71,
-        "hash": "d9204692e4ca4f2c"
-      },
       "residual": {
         "src": "block/residual.wav",
         "duration": 10.22,
         "hash": "4ca9b843eba37f64"
-      },
-      "normalize": {
-        "src": "block/normalize.wav",
-        "duration": 6.04,
-        "hash": "90938e31760c066e"
-      },
-      "stamp-out": {
-        "src": "block/stamp-out.wav",
-        "duration": 6.84,
-        "hash": "5970999fb9ce2e29"
       },
       "count-layer": {
         "src": "block/count-layer.wav",
@@ -209,11 +154,6 @@
         "duration": 12.29,
         "hash": "943ca1f60dd44c96"
       },
-      "temperature": {
-        "src": "next-token/temperature.wav",
-        "duration": 9.68,
-        "hash": "d2f7a4516b573b7f"
-      },
       "top-p": {
         "src": "next-token/top-p.wav",
         "duration": 5.62,
@@ -223,11 +163,6 @@
         "src": "next-token/loss.wav",
         "duration": 12.41,
         "hash": "fba153d7e73ba09b"
-      },
-      "nudge": {
-        "src": "next-token/nudge.wav",
-        "duration": 11.76,
-        "hash": "6c6c86d27af68e41"
       },
       "try-it": {
         "src": "next-token/try-it.wav",
@@ -271,11 +206,6 @@
         "duration": 10.8,
         "hash": "2842b5932921d33e"
       },
-      "linear-catch": {
-        "src": "variants/linear-catch.wav",
-        "duration": 7.23,
-        "hash": "d45caf785fc981d5"
-      },
       "sparse-index": {
         "src": "variants/sparse-index.wav",
         "duration": 8.12,
@@ -286,11 +216,6 @@
         "duration": 7.71,
         "hash": "239b487ff103d23d"
       },
-      "read-spec": {
-        "src": "variants/read-spec.wav",
-        "duration": 9.22,
-        "hash": "b2f8f5092252b5b5"
-      },
       "hidden-table": {
         "src": "variants/hidden-table.wav",
         "duration": 6.16,
@@ -298,20 +223,10 @@
       }
     },
     "will-it-fit": {
-      "memory-budget": {
-        "src": "will-it-fit/memory-budget.wav",
-        "duration": 9.29,
-        "hash": "1e35aabbba8ce50a"
-      },
       "quantize": {
         "src": "will-it-fit/quantize.wav",
         "duration": 13.95,
         "hash": "20fddaa57b454852"
-      },
-      "speed-ceiling": {
-        "src": "will-it-fit/speed-ceiling.wav",
-        "duration": 12.77,
-        "hash": "1b4304c0b628cd60"
       },
       "try-it": {
         "src": "will-it-fit/try-it.wav",
@@ -344,16 +259,6 @@
         "src": "who-does-what/job-ads.wav",
         "duration": 10.19,
         "hash": "65cdc3375b75714a"
-      },
-      "evals": {
-        "src": "who-does-what/evals.wav",
-        "duration": 6.88,
-        "hash": "2d7180a540a6133b"
-      },
-      "manual-review": {
-        "src": "who-does-what/manual-review.wav",
-        "duration": 10.92,
-        "hash": "a693318be7180267"
       },
       "pick-role": {
         "src": "who-does-what/pick-role.wav",

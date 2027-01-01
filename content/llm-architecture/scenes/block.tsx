@@ -365,7 +365,7 @@ export function BlockAnimation() {
       show(`.block-x-${i + 1}`, s, start + dur(s, 1), 0.25);
     });
     show('.diff-name', s, at(s, 'diffs', -0.1), 0.25);
-    tl.set('.code-norm', { opacity: 0 }, 0).set('.code-arg', { x: -5 * BLOCK_CODE.char }, 0);
+    tl.set('.code-norm', { opacity: 0 }, 0).set('.code-arg', { x: -6 * BLOCK_CODE.char }, 0);
     show('.block-code-attention', s, at(s, 'Layers submit', -0.1), 0.3);
     show('.block-code-mlp', s, at(s, 'Layers submit', 0.2), 0.3);
     show('.keep-x', s, at(s, "don't rewrite"), 0.3);
@@ -447,9 +447,12 @@ export function BlockAnimation() {
       at(s, 'thirty-six'),
     );
 
+    fade(['.code', '.loop'], 0, s, at(s, 'A final'));
+    show('.readout-code', s, at(s, 'normalization', 0.25));
+
     // count-layer — matrices drawn to scale from two config values.
     s = 'count-layer';
-    fade(['.code', '.loop', '.times-36', '.weights-note', '.traveller'], 0, s, at(s), 0.2);
+    fade(['.readout-code', '.times-36', '.weights-note', '.traveller'], 0, s, at(s), 0.2);
     tl.to('.mini', { opacity: (i: number) => (i === 0 ? 1 : 0.2), duration: dur(s, 0.3) }, at(s));
     show('.count-one', s, at(s, undefined, 0.2), 0.25);
     fade('.stack', 0, s, at(s, 'Attention:', -0.4), 0.25);
@@ -568,7 +571,7 @@ export function BlockAnimation() {
         'One transformer block. Attention connects tokens; the MLP works on each token alone: it ' +
         'widens the vector from 4,096 to 12,288 numbers, multiplies by a gate and shrinks it back. ' +
         'Both halves branch off the residual stream after a norm and are added back to it: ' +
-        'x = x + attn(norm(x)), then x = x + mlp(norm(x)), repeated 36 times. Per layer, attention ' +
+        'x = x + attn(norm1(x)), then x = x + mlp(norm2(x)), repeated 36 times. Per layer, attention ' +
         'has 41.9 million parameters and the MLP 151.0 million. With the embedding, the output ' +
         'matrix and the norms that makes 8,190,735,360: MLP 66 percent, attention 18 percent, ' +
         'embedding and output 15 percent, rounded.'
@@ -930,6 +933,14 @@ export function BlockAnimation() {
         <text className="loop" x={CODE.x} y={CODE.y - BLOCK_CODE.line} {...code} fontSize={14}>
           for block in blocks:
         </text>
+        <g className="readout-code" {...code} fontSize={14}>
+          <text x={40} y={137}>
+            last = final_norm(x[-1])
+          </text>
+          <text x={40} y={160}>
+            logits = output(last)
+          </text>
+        </g>
         <g className="stack">
           <text className="times-36" x={8} y={28} {...big}>
             × 36

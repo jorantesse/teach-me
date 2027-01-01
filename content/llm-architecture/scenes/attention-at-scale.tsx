@@ -48,7 +48,10 @@ const HEADS = Array.from({ length: 32 }, (_, i) => ({
 }));
 const REAL = 1;
 const real = HEADS[REAL] ?? { x: 0, y: 0 };
-const STAIRS = `M0 0 ${PROMPT.map((_, i) => `H${((i + 1) * TILE) / 12} V${((i + 1) * TILE) / 12}`).join(' ')} H0 Z`;
+/** The lower triangle of an `n` × `n` grid, diagonal included. */
+const stairs = (n: number, cell: number) =>
+  `M0 0 ${Array.from({ length: n }, (_, i) => `H${(i + 1) * cell} V${(i + 1) * cell}`).join(' ')} H0 Z`;
+const STAIRS = stairs(12, TILE / 12);
 const CONCAT = { x: 8, y: 110, w: 192, cell: 6, h: 11 };
 const BAR_W = 76;
 
@@ -87,6 +90,14 @@ const headX = (i: number) => 8 + i * PITCH;
 /** Where the key/value head shared by query head `i`'s group of four sits. */
 const sharedX = (i: number) => headX(Math.floor(i / 4) * 4 + 1.5);
 const KV_Y = 52;
+
+// double-prompt: two attention grids on one floor.
+const CELL = 4;
+const FLOOR = 142;
+const DOUBLED = [
+  { tokens: 12, x: 12 },
+  { tokens: 24, x: 76 },
+];
 
 export function AttentionAtScaleAnimation() {
   const ref = useSceneTimeline<SVGSVGElement>((tl, segments) => {
@@ -163,7 +174,7 @@ export function AttentionAtScaleAnimation() {
     );
     show('.many', s, at(s, 'thirty-two'), 0.3);
     show('.own', s, at(s, 'each with'), 0.3);
-    show('.matrix', s, at(s, 'its own'), 0.25, 0.12);
+    show('.matrix', s, at(s, 'its own'), 0.25);
     show('.tile-matrices', s, at(s, 'its own'), 0.2, 0.025);
     const join = at(s, 'One more', -0.3);
     // Each head lights up as its piece of the output arrives below.
@@ -262,9 +273,9 @@ export function AttentionAtScaleAnimation() {
       at(s, 'rows pile'),
     );
     show('.the-share', s, at(s, 'rows pile', 0.3), 0.2, 0.14);
-    fade('.the-title', 0, s, at(s, 'nothing', -0.3), 0.2);
-    show('.nothing', s, at(s, 'nothing'), 0.3);
-    fade(['.the-row-7', '.the-row-8'], 0.35, s, at(s, 'nothing'), 0.4);
+    fade('.the-title', 0, s, at(s, 'attention sink', -0.3), 0.2);
+    show('.nothing', s, at(s, 'attention sink'), 0.3);
+    fade(['.the-row-7', '.the-row-8'], 0.35, s, at(s, 'attention sink'), 0.4);
 
     // no-position — "bug" and "it" leave the grid; moving "bug" doesn't change the dot product.
     s = 'no-position';
@@ -360,8 +371,7 @@ export function AttentionAtScaleAnimation() {
       count(`.${name}-position`, i, i + 100);
       count(`.${name}-angle`, i * STEP, (i + 100) * STEP, STEP);
     });
-    show('.holds', s, at(s, 'holds'), 0.3);
-    show('.distance', s, at(s, 'Only distance'), 0.3);
+    show('.rotation-rates', s, at(s, 'both tokens'), 0.3);
 
     // recompute — the two chips now label their columns in a long row of keys and values.
     s = 'recompute';
@@ -460,8 +470,8 @@ export function AttentionAtScaleAnimation() {
     );
     show('.one-token', s, at(s, undefined, 0.4), 0.3);
     show('.kv-count', s, at(s, 'thirty-two', 0.2), 0.3);
-    show('.formula-1', s, at(s, 'it grows', -0.2), 0.3);
-    show('.formula-2', s, at(s, 'it grows', 0.4), 0.3);
+    show('.formula-1', s, at(s, 'the cache grows', -0.2), 0.3);
+    show('.formula-2', s, at(s, 'the cache grows', 0.4), 0.3);
     show('.per-token', s, at(s, 'half a'), 0.3);
 
     // shared-heads — four query heads per key/value head; every number follows from that.
@@ -518,6 +528,25 @@ export function AttentionAtScaleAnimation() {
       tl.set('.gib', { textContent: `${((gib(8) * i) / 16).toFixed(1)} GiB` }, t);
     }
     swapText('.unshared-token', '.unshared-total', at(s, 'full context', -0.2));
+
+    // prefill, decode — the same row of positions, processed all at once and then one by one.
+    s = 'prefill';
+    fade('.head-demo', 0, s, at(s));
+    show('.prefill', s, at(s, 'prefill'));
+    show('.prompt-cell', s, at(s, 'prefill', 0.3), 0.25, 0.15);
+    s = 'decode';
+    show('.decode', s, at(s));
+    show('.decode-cell', s, at(s, 'the new token'), 0.3);
+
+    // double-prompt — twice the side, four times the area.
+    s = 'double-prompt';
+    fade(['.prefill', '.decode'], 0, s, at(s), 0.2);
+    show('.grid-12', s, at(s, undefined, 0.2));
+    show('.grid-24', s, at(s, 'double'));
+    show('.cost-cache', s, at(s, 'Cache storage'));
+    show('.cost-mlp', s, at(s, 'MLP work'));
+    show('.cost-attention', s, at(s, 'four times', -0.1));
+    show('.quarters', s, at(s, 'four times', 0.2));
   });
 
   const accent = 'var(--tm-accent)';
@@ -535,16 +564,19 @@ export function AttentionAtScaleAnimation() {
       viewBox="0 0 320 180"
       role="img"
       aria-label={
-        'Three additions to attention. First, 32 heads per layer, each with its own matrices, their ' +
+        'Three additions to attention. First, 32 heads per layer, each with its own query matrix, their ' +
         'outputs mixed by one more matrix; in the real layer 12, head 1 (counting from 0), "it" puts ' +
         '74 percent of its attention on "bug", while most other rows look at the first token. ' +
         'Second, rotary position embedding: in a toy example with 10 degrees per position, arrows ' +
-        'for positions 1 and 8 stay 70 degrees apart when both move 100 places. Third, the KV ' +
+        'for positions 1 and 8 stay 70 degrees apart when both move 100 places. Other coordinate pairs rotate at different rates. Third, the KV ' +
         'cache keeps the keys and values of earlier tokens. With 32 key and value heads it grows ' +
-        'by 576 KiB per token; with 8 shared ones by 144 KiB, or 5.6 GiB at 40,960 tokens.'
+        'by 576 KiB per token; with 8 shared ones by 144 KiB, or 5.6 GiB at 40,960 tokens. ' +
+        'Prefill processes 12 rows together; decode adds one row that looks at 13 positions. ' +
+        'Doubling the prompt doubles the cache and the MLP work, and roughly quadruples attention ' +
+        'during prefill.'
       }
     >
-      <g aria-hidden="true">
+      <g aria-hidden="true" className="head-demo">
         {/* many-heads */}
         {HEADS.map(({ x, y }, i) => (
           <g key={i} transform={`translate(${x} ${y})`}>
@@ -558,9 +590,7 @@ export function AttentionAtScaleAnimation() {
               />
               <path className="tile-fill" d={STAIRS} fill={accent} fillOpacity={0.4} />
               <g className="tile-matrices" fill={orange}>
-                {[0, 1, 2].map((n) => (
-                  <rect key={n} x={10 + n * 4} y={1.5} width={3} height={7} />
-                ))}
+                <rect x={14} y={1.5} width={7} height={7} />
               </g>
             </g>
           </g>
@@ -585,7 +615,7 @@ export function AttentionAtScaleAnimation() {
           each has its own
         </text>
         <g className="matrices">
-          {['Wq', 'Wk', 'Wv'].map((name, i) => (
+          {['Wq'].map((name, i) => (
             <g key={name} className="matrix">
               <rect
                 className="matrix-fill"
@@ -705,7 +735,7 @@ export function AttentionAtScaleAnimation() {
             share on “The”
           </text>
           <text className="nothing" x={PANEL_X} y={29} {...strong}>
-            “nothing for me”
+            attention sink
           </text>
           <rect
             className="the-column"
@@ -844,12 +874,14 @@ export function AttentionAtScaleAnimation() {
               position embedding
             </text>
           </g>
-          <text className="holds" x={DIAL_X} y={158} {...strong}>
-            cos 70°, same as before
-          </text>
-          <text className="distance" x={DIAL_X} y={173} {...strong}>
-            7 apart is all it sees
-          </text>
+          <g className="rotation-rates">
+            <text x={DIAL_X} y={158} {...strong}>
+              Other coordinate pairs
+            </text>
+            <text x={DIAL_X} y={173} {...strong}>
+              rotate at different rates.
+            </text>
+          </g>
         </g>
         <DataBadge className="toy-badge" kind="toy" x={316 - BADGE_W} y={38} />
         <g className="apart">
@@ -1109,6 +1141,71 @@ export function AttentionAtScaleAnimation() {
           </text>
           <text className="gib" x={148} y={175} {...big}>
             0.0 GiB
+          </text>
+        </g>
+      </g>
+      <g aria-hidden="true">
+        {['Prefill', 'Decode'].map((phase, i) => (
+          <g key={phase} className={phase.toLowerCase()} transform={`translate(12 ${i * 72 + 40})`}>
+            <text {...strong}>
+              {phase} · {i ? 'time between tokens' : 'time to first token'}
+            </text>
+            <text x={296} textAnchor="end" {...code}>
+              [{i ? 1 : 12}, 4096]
+            </text>
+            {Array.from({ length: 12 + i }, (_, j) => (
+              <rect
+                key={j}
+                className={i ? (j === 12 ? 'decode-cell' : undefined) : 'prompt-cell'}
+                x={j * 23}
+                y={7}
+                width={20}
+                height={13}
+                rx={3}
+                fill={i && j < 12 ? 'var(--tm-muted)' : accent}
+                fillOpacity={i && j < 12 ? 0.45 : 1}
+              />
+            ))}
+            <text y={35} {...muted}>
+              {i ? '12 cached + “ code” → 13 positions' : '12 prompt positions → first prediction'}
+            </text>
+          </g>
+        ))}
+        {DOUBLED.map(({ tokens, x }) => (
+          <g key={tokens} className={`grid-${tokens}`}>
+            <path
+              d={stairs(tokens, CELL)}
+              transform={`translate(${x} ${FLOOR - tokens * CELL})`}
+              fill={accent}
+              fillOpacity={0.4}
+              stroke={accent}
+            />
+            <text x={x + (tokens * CELL) / 2} y={FLOOR + 16} textAnchor="middle" {...muted}>
+              {tokens} tokens
+            </text>
+          </g>
+        ))}
+        {/* The doubled grid holds about four of the small one. */}
+        <path
+          className="quarters"
+          d={`M76 ${FLOOR - 48} h48 v48 M76 ${FLOOR - 48} l48 48`}
+          fill="none"
+          stroke="var(--tm-text)"
+          strokeWidth={1.5}
+          strokeDasharray="4 3"
+        />
+        <text className="cost-cache" x={190} y={68} {...code}>
+          KV cache ×2
+        </text>
+        <text className="cost-mlp" x={190} y={90} {...code}>
+          MLP work ×2
+        </text>
+        <g className="cost-attention">
+          <text x={190} y={118} {...code} fontWeight={700}>
+            Attention ≈ ×4
+          </text>
+          <text x={190} y={134} {...muted}>
+            during prefill
           </text>
         </g>
       </g>
